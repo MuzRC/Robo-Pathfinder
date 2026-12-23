@@ -103,5 +103,7 @@ static func get_zone_accent(zone_id: int) -> Color:
 			return Color.from_string("#fb923c", Color(0.98, 0.57, 0.24, 1.0))
 		3:
 			return Color.from_string("#a78bfa", Color(0.65, 0.55, 0.98, 1.0))
+		4:
+			return Color.from_string("#f472b6", Color(0.96, 0.45, 0.71, 1.0))
 		_:
 			return Color(0.22, 0.74, 0.97, 1.0)

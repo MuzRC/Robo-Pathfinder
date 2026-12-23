@@ -19,6 +19,8 @@ var _fill_light: DirectionalLight3D = null
 var _camera: Camera3D = null
 var _board_root: Node3D = null
 var _fx_root: Node3D = null
+var _trail_root: Node3D = null
+var _hint_root: Node3D = null
 var _robot_root: Node3D = null
 var _robot_antenna_orb: MeshInstance3D = null
 var _robot_visor_mat: StandardMaterial3D = null
@@ -34,6 +36,10 @@ var _accent_color: Color = Color(0.22, 0.74, 0.97, 1.0)
 var _star_nodes: Dictionary = {}
 var _switch_nodes: Dictionary = {}
 var _door_nodes: Dictionary = {}
+var _crumble_nodes: Dictionary = {}
+var _tp_rings: Array[MeshInstance3D] = []
+var _trail_positions: Dictionary = {}
+var _hint_nodes: Array[Node3D] = []
 
 var _robot_yaw: float = 0.0
 var _anim_time: float = 0.0
@@ -51,6 +57,10 @@ func _ready() -> void:
 	_setup_camera()
 	_board_root = Node3D.new()
 	add_child(_board_root)
+	_trail_root = Node3D.new()
+	add_child(_trail_root)
+	_hint_root = Node3D.new()
+	add_child(_hint_root)
 	_fx_root = Node3D.new()
 	add_child(_fx_root)
 	_update_camera()
@@ -59,10 +69,10 @@ func _setup_environment() -> void:
 	_world_env = WorldEnvironment.new()
 	var env: Environment = Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.043, 0.067, 0.125, 1.0)
+	env.background_color = Color(0.040, 0.064, 0.122, 1.0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.66, 0.76, 0.94, 1.0)
-	env.ambient_light_energy = 0.72
+	env.ambient_light_energy = 0.76
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_world_env.environment = env
 	add_child(_world_env)
@@ -70,7 +80,7 @@ func _setup_environment() -> void:
 	_key_light = DirectionalLight3D.new()
 	_key_light.rotation_degrees = Vector3(-52.0, 38.0, 0.0)
 	_key_light.light_color = Color(1.0, 0.97, 0.92, 1.0)
-	_key_light.light_energy = 1.25
+	_key_light.light_energy = 1.28
 	_key_light.shadow_enabled = true
 	_key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	_key_light.shadow_bias = 0.05
@@ -78,8 +88,8 @@ func _setup_environment() -> void:
 
 	_fill_light = DirectionalLight3D.new()
 	_fill_light.rotation_degrees = Vector3(-28.0, -142.0, 0.0)
-	_fill_light.light_color = Color(0.45, 0.70, 1.0, 1.0)
-	_fill_light.light_energy = 0.55
+	_fill_light.light_color = Color(0.45, 0.72, 1.0, 1.0)
+	_fill_light.light_energy = 0.58
 	_fill_light.shadow_enabled = false
 	add_child(_fill_light)
 
@@ -101,6 +111,16 @@ func _process(delta: float) -> void:
 		_goal_ring.rotation.y += delta * 1.4
 		var pulse: float = 1.0 + sin(_anim_time * 3.8) * 0.06
 		_goal_ring.scale = Vector3(pulse, 1.0, pulse)
+	for tp_ring: MeshInstance3D in _tp_rings:
+		if tp_ring != null and is_instance_valid(tp_ring):
+			tp_ring.rotation.y -= delta * 2.2
+			var tp_pulse: float = 1.0 + sin(_anim_time * 4.2 + float(tp_ring.get_instance_id() % 7)) * 0.08
+			tp_ring.scale = Vector3(tp_pulse, 1.0, tp_pulse)
+	for i: int in range(_hint_nodes.size()):
+		var hn: Node3D = _hint_nodes[i]
+		if hn != null and is_instance_valid(hn):
+			hn.rotation.y += delta * 2.8
+			hn.position.y = 0.24 + sin(_anim_time * 4.6 - float(i) * 0.7) * 0.07
 	if _robot_antenna_orb != null:
 		_robot_antenna_orb.scale = Vector3.ONE * (0.95 + sin(_anim_time * 5.0) * 0.12)
 
@@ -108,6 +128,11 @@ func _get_switch_color(color_name: String) -> Color:
 	if color_name == "orange":
 		return Color.from_string("#fb923c", Color(0.98, 0.57, 0.24, 1.0))
 	return Color.from_string("#22d3ee", Color(0.13, 0.83, 0.93, 1.0))
+
+func _get_tp_color(color_name: String) -> Color:
+	if color_name == "lime":
+		return Color.from_string("#a3e635", Color(0.64, 0.90, 0.21, 1.0))
+	return Color.from_string("#f472b6", Color(0.96, 0.45, 0.71, 1.0))
 
 func grid_to_world(pos: Vector2i, y_val: float = 0.0) -> Vector3:
 	var ox: float = (float(pos.x) - float(_grid_w - 1) * 0.5) * TILE_SIZE
@@ -131,16 +156,18 @@ func build_level(level_dict: Dictionary, accent_color: Color) -> void:
 	_kill_tweens()
 	_accent_color = accent_color
 
-	if _board_root != null:
-		for c: Node in _board_root.get_children():
-			c.queue_free()
-	if _fx_root != null:
-		for c: Node in _fx_root.get_children():
-			c.queue_free()
+	for container: Node3D in [_board_root, _trail_root, _hint_root, _fx_root]:
+		if container != null:
+			for c: Node in container.get_children():
+				c.queue_free()
 
 	_star_nodes.clear()
 	_switch_nodes.clear()
 	_door_nodes.clear()
+	_crumble_nodes.clear()
+	_tp_rings.clear()
+	_trail_positions.clear()
+	_hint_nodes.clear()
 	_goal_ring = null
 	_robot_root = null
 	_robot_antenna_orb = null
@@ -160,38 +187,65 @@ func build_level(level_dict: Dictionary, accent_color: Color) -> void:
 	_cam_dist = _default_cam_dist
 	_update_camera()
 
+	# Pedestal island base with subtle cyan rim trim
 	var base_mesh: BoxMesh = BoxMesh.new()
-	base_mesh.size = Vector3(float(_grid_w) * TILE_SIZE + 0.36, 0.36, float(_grid_h) * TILE_SIZE + 0.36)
+	base_mesh.size = Vector3(float(_grid_w) * TILE_SIZE + 0.40, 0.36, float(_grid_h) * TILE_SIZE + 0.40)
 	var base_inst: MeshInstance3D = MeshInstance3D.new()
 	base_inst.mesh = base_mesh
 	base_inst.position = Vector3(0.0, -FLOOR_HEIGHT - 0.18, 0.0)
-	base_inst.material_override = _make_mat(Color(0.055, 0.085, 0.145, 1.0), 0.75, 0.15)
+	base_inst.material_override = _make_mat(Color(0.050, 0.080, 0.140, 1.0), 0.72, 0.18)
 	_board_root.add_child(base_inst)
+
+	var rim_mesh: BoxMesh = BoxMesh.new()
+	rim_mesh.size = Vector3(float(_grid_w) * TILE_SIZE + 0.46, 0.05, float(_grid_h) * TILE_SIZE + 0.46)
+	var rim_inst: MeshInstance3D = MeshInstance3D.new()
+	rim_inst.mesh = rim_mesh
+	rim_inst.position = Vector3(0.0, -FLOOR_HEIGHT - 0.02, 0.0)
+	rim_inst.material_override = _make_emissive_mat(_accent_color.darkened(0.3), _accent_color, 0.42)
+	_board_root.add_child(rim_inst)
 
 	var tile_box: BoxMesh = BoxMesh.new()
 	tile_box.size = Vector3(TILE_SIZE - TILE_GAP, FLOOR_HEIGHT, TILE_SIZE - TILE_GAP)
-	var mat_tile_a: StandardMaterial3D = _make_mat(Color(0.118, 0.165, 0.247, 1.0), 0.62, 0.12)
-	var mat_tile_b: StandardMaterial3D = _make_mat(Color(0.153, 0.212, 0.314, 1.0), 0.62, 0.12)
+	var inset_box: BoxMesh = BoxMesh.new()
+	inset_box.size = Vector3(TILE_SIZE - TILE_GAP - 0.18, 0.02, TILE_SIZE - TILE_GAP - 0.18)
+	var mat_tile_a: StandardMaterial3D = _make_mat(Color(0.114, 0.160, 0.240, 1.0), 0.58, 0.14)
+	var mat_tile_b: StandardMaterial3D = _make_mat(Color(0.148, 0.205, 0.305, 1.0), 0.58, 0.14)
+	var mat_inset_a: StandardMaterial3D = _make_mat(Color(0.145, 0.205, 0.300, 1.0), 0.45, 0.18)
+	var mat_inset_b: StandardMaterial3D = _make_mat(Color(0.182, 0.252, 0.365, 1.0), 0.45, 0.18)
 
 	var wall_box: BoxMesh = BoxMesh.new()
 	wall_box.size = Vector3(TILE_SIZE - TILE_GAP, WALL_HEIGHT, TILE_SIZE - TILE_GAP)
 	var wall_cap: BoxMesh = BoxMesh.new()
 	wall_cap.size = Vector3(TILE_SIZE - TILE_GAP - 0.08, 0.10, TILE_SIZE - TILE_GAP - 0.08)
-	var mat_wall: StandardMaterial3D = _make_mat(Color(0.20, 0.26, 0.36, 1.0), 0.55, 0.2)
-	var mat_wall_cap: StandardMaterial3D = _make_mat(Color(0.32, 0.42, 0.56, 1.0), 0.45, 0.25)
+	var wall_strip: BoxMesh = BoxMesh.new()
+	wall_strip.size = Vector3(TILE_SIZE - TILE_GAP + 0.01, 0.06, TILE_SIZE - TILE_GAP + 0.01)
+	var mat_wall: StandardMaterial3D = _make_mat(Color(0.19, 0.25, 0.35, 1.0), 0.54, 0.22)
+	var mat_wall_cap: StandardMaterial3D = _make_mat(Color(0.32, 0.42, 0.56, 1.0), 0.42, 0.28)
+	var mat_wall_strip: StandardMaterial3D = _make_emissive_mat(Color(0.24, 0.56, 0.80, 1.0), Color(0.20, 0.65, 0.92, 1.0), 0.35)
 
 	for y: int in range(_grid_h):
 		var row_str: String = str(rows[y])
 		for x: int in range(_grid_w):
 			var ch: String = row_str.substr(x, 1)
 			var gpos: Vector2i = Vector2i(x, y)
-			var world_pos: Vector3 = grid_to_world(gpos, -FLOOR_HEIGHT * 0.5)
 
+			if ch == "B":
+				_build_crumble_tile(gpos)
+				continue
+
+			var world_pos: Vector3 = grid_to_world(gpos, -FLOOR_HEIGHT * 0.5)
 			var tile: MeshInstance3D = MeshInstance3D.new()
 			tile.mesh = tile_box
 			tile.position = world_pos
-			tile.material_override = mat_tile_a if ((x + y) % 2 == 0) else mat_tile_b
+			var even: bool = ((x + y) % 2 == 0)
+			tile.material_override = mat_tile_a if even else mat_tile_b
 			_board_root.add_child(tile)
+
+			var inset: MeshInstance3D = MeshInstance3D.new()
+			inset.mesh = inset_box
+			inset.position = grid_to_world(gpos, 0.008)
+			inset.material_override = mat_inset_a if even else mat_inset_b
+			_board_root.add_child(inset)
 
 			if ch == "#":
 				var wall: MeshInstance3D = MeshInstance3D.new()
@@ -199,6 +253,12 @@ func build_level(level_dict: Dictionary, accent_color: Color) -> void:
 				wall.position = grid_to_world(gpos, WALL_HEIGHT * 0.5)
 				wall.material_override = mat_wall
 				_board_root.add_child(wall)
+
+				var strip: MeshInstance3D = MeshInstance3D.new()
+				strip.mesh = wall_strip
+				strip.position = grid_to_world(gpos, WALL_HEIGHT - 0.14)
+				strip.material_override = mat_wall_strip
+				_board_root.add_child(strip)
 
 				var cap: MeshInstance3D = MeshInstance3D.new()
 				cap.mesh = wall_cap
@@ -226,21 +286,86 @@ func build_level(level_dict: Dictionary, accent_color: Color) -> void:
 		for s_item: Variant in (sw_var as Array):
 			if s_item is Dictionary:
 				var sd: Dictionary = s_item as Dictionary
-				var sp: Vector2i = Vector2i(int(sd.get("x", 0)), int(sd.get("y", 0)))
-				var sc: String = str(sd.get("color", "cyan"))
-				_build_switch(sp, sc)
+				_build_switch(Vector2i(int(sd.get("x", 0)), int(sd.get("y", 0))), str(sd.get("color", "cyan")))
 
 	var dr_var: Variant = level_dict.get("doors", [])
 	if dr_var is Array:
 		for d_item: Variant in (dr_var as Array):
 			if d_item is Dictionary:
 				var dd: Dictionary = d_item as Dictionary
-				var dp: Vector2i = Vector2i(int(dd.get("x", 0)), int(dd.get("y", 0)))
-				var dc: String = str(dd.get("color", "cyan"))
-				_build_door(dp, dc)
+				_build_door(Vector2i(int(dd.get("x", 0)), int(dd.get("y", 0))), str(dd.get("color", "cyan")))
+
+	var tp_var: Variant = level_dict.get("teleporters", [])
+	if tp_var is Array:
+		for tp_item: Variant in (tp_var as Array):
+			if tp_item is Dictionary:
+				var td: Dictionary = tp_item as Dictionary
+				var tcol: String = str(td.get("color", "magenta"))
+				_build_teleporter(Vector2i(int(td.get("ax", 0)), int(td.get("ay", 0))), tcol)
+				_build_teleporter(Vector2i(int(td.get("bx", 0)), int(td.get("by", 0))), tcol)
 
 	_build_robot()
 	reset_entities()
+
+func _build_crumble_tile(gpos: Vector2i) -> void:
+	var holder: Node3D = Node3D.new()
+	holder.position = grid_to_world(gpos, 0.0)
+
+	var slab: MeshInstance3D = MeshInstance3D.new()
+	var s_mesh: BoxMesh = BoxMesh.new()
+	s_mesh.size = Vector3(TILE_SIZE - TILE_GAP - 0.02, FLOOR_HEIGHT * 0.85, TILE_SIZE - TILE_GAP - 0.02)
+	slab.mesh = s_mesh
+	slab.position = Vector3(0.0, -FLOOR_HEIGHT * 0.5, 0.0)
+	slab.material_override = _make_mat(Color(0.38, 0.22, 0.14, 1.0), 0.65, 0.15)
+	holder.add_child(slab)
+
+	var mat_crack: StandardMaterial3D = _make_emissive_mat(Color(0.98, 0.62, 0.18, 1.0), Color(0.98, 0.45, 0.12, 1.0), 0.85)
+	var bar_mesh: BoxMesh = BoxMesh.new()
+	bar_mesh.size = Vector3(0.76, 0.035, 0.10)
+	for off_z: float in [-0.22, 0.0, 0.22]:
+		var stripe: MeshInstance3D = MeshInstance3D.new()
+		stripe.mesh = bar_mesh
+		stripe.position = Vector3(0.0, 0.015, off_z)
+		stripe.material_override = mat_crack
+		holder.add_child(stripe)
+
+	_board_root.add_child(holder)
+	_crumble_nodes[gpos] = {"node": holder, "broken": false}
+
+func _build_teleporter(gpos: Vector2i, color_name: String) -> void:
+	var col: Color = _get_tp_color(color_name)
+
+	var pad: MeshInstance3D = MeshInstance3D.new()
+	var pad_mesh: CylinderMesh = CylinderMesh.new()
+	pad_mesh.top_radius = 0.38
+	pad_mesh.bottom_radius = 0.43
+	pad_mesh.height = 0.06
+	pad.mesh = pad_mesh
+	pad.position = grid_to_world(gpos, 0.03)
+	pad.material_override = _make_emissive_mat(col.darkened(0.25), col, 1.10)
+	_board_root.add_child(pad)
+
+	var core: MeshInstance3D = MeshInstance3D.new()
+	var core_mesh: CylinderMesh = CylinderMesh.new()
+	core_mesh.top_radius = 0.20
+	core_mesh.bottom_radius = 0.22
+	core_mesh.height = 0.08
+	core.mesh = core_mesh
+	core.position = grid_to_world(gpos, 0.04)
+	core.material_override = _make_emissive_mat(col.lightened(0.35), col, 1.75)
+	_board_root.add_child(core)
+
+	var ring: MeshInstance3D = MeshInstance3D.new()
+	var torus: TorusMesh = TorusMesh.new()
+	torus.inner_radius = 0.29
+	torus.outer_radius = 0.36
+	torus.rings = 20
+	torus.ring_segments = 10
+	ring.mesh = torus
+	ring.position = grid_to_world(gpos, 0.26)
+	ring.material_override = _make_emissive_mat(col, col, 1.65)
+	_board_root.add_child(ring)
+	_tp_rings.append(ring)
 
 func _build_goal(gpos: Vector2i) -> void:
 	var pad: MeshInstance3D = MeshInstance3D.new()
@@ -457,6 +582,7 @@ func reset_entities() -> void:
 	if _fx_root != null:
 		for c: Node in _fx_root.get_children():
 			c.queue_free()
+	clear_trail()
 
 	for pos_var: Variant in _star_nodes.keys():
 		var st: Node3D = _star_nodes[pos_var] as Node3D
@@ -481,11 +607,102 @@ func reset_entities() -> void:
 			bars.visible = true
 		info["open"] = false
 
+	for pos_var: Variant in _crumble_nodes.keys():
+		var info: Dictionary = _crumble_nodes[pos_var] as Dictionary
+		var node: Node3D = info["node"] as Node3D
+		if node != null:
+			var cp: Vector2i = pos_var as Vector2i
+			node.position = grid_to_world(cp, 0.0)
+			node.scale = Vector3.ONE
+			node.visible = true
+		info["broken"] = false
+
 	if _robot_root != null:
 		_robot_root.position = grid_to_world(_start_grid, 0.0)
 		_robot_yaw = dir_to_yaw(_start_dir)
 		_robot_root.rotation = Vector3(0.0, _robot_yaw, 0.0)
 		_robot_root.scale = Vector3.ONE
+
+func add_trail_at(grid_pos: Vector2i) -> void:
+	if _trail_root == null or _trail_positions.has(grid_pos):
+		return
+	_trail_positions[grid_pos] = true
+	var pad: MeshInstance3D = MeshInstance3D.new()
+	var cyl: CylinderMesh = CylinderMesh.new()
+	cyl.top_radius = 0.14
+	cyl.bottom_radius = 0.16
+	cyl.height = 0.025
+	pad.mesh = cyl
+	pad.position = grid_to_world(grid_pos, 0.024)
+	var trail_col: Color = Color(_accent_color.r, _accent_color.g, _accent_color.b, 0.68)
+	var mat: StandardMaterial3D = _make_emissive_mat(trail_col, _accent_color, 0.85)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pad.material_override = mat
+	_trail_root.add_child(pad)
+
+func clear_trail() -> void:
+	_trail_positions.clear()
+	if _trail_root != null:
+		for c: Node in _trail_root.get_children():
+			c.queue_free()
+
+func show_hint_tiles(positions: Array[Vector2i]) -> void:
+	clear_hints()
+	if _hint_root == null:
+		return
+	var mat_hint: StandardMaterial3D = _make_emissive_mat(Color(1.0, 0.86, 0.28, 0.90), Color(0.98, 0.75, 0.14, 1.0), 1.55)
+	mat_hint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var box_mesh: BoxMesh = BoxMesh.new()
+	box_mesh.size = Vector3(0.24, 0.24, 0.24)
+	for gp: Vector2i in positions:
+		var marker: MeshInstance3D = MeshInstance3D.new()
+		marker.mesh = box_mesh
+		marker.rotation_degrees = Vector3(45.0, 45.0, 0.0)
+		marker.position = grid_to_world(gp, 0.24)
+		marker.material_override = mat_hint
+		_hint_root.add_child(marker)
+		_hint_nodes.append(marker)
+
+func clear_hints() -> void:
+	_hint_nodes.clear()
+	if _hint_root != null:
+		for c: Node in _hint_root.get_children():
+			c.queue_free()
+
+func collapse_crumble_at(grid_pos: Vector2i) -> void:
+	if not _crumble_nodes.has(grid_pos):
+		return
+	var info: Dictionary = _crumble_nodes[grid_pos] as Dictionary
+	if bool(info.get("broken", false)):
+		return
+	info["broken"] = true
+	var node: Node3D = info["node"] as Node3D
+	if node == null or not is_inside_tree():
+		return
+	_spawn_burst(grid_to_world(grid_pos, 0.12), Color(0.98, 0.56, 0.16, 1.0), 10)
+	var tw: Tween = create_tween()
+	_track_side_tween(tw)
+	tw.parallel().tween_property(node, "position", grid_to_world(grid_pos, -1.25), 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(node, "scale", Vector3(0.55, 0.55, 0.55), 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(Callable(node, "hide"))
+
+func animate_teleport(dest_pos: Vector2i, color_name: String, duration: float) -> void:
+	if _robot_root == null or not is_inside_tree():
+		return
+	var col: Color = _get_tp_color(color_name)
+	_spawn_burst(_robot_root.position + Vector3(0.0, 0.45, 0.0), col, 12)
+	_kill_primary_tween()
+	_active_tween = create_tween()
+	_active_tween.tween_property(_robot_root, "scale", Vector3(0.08, 1.35, 0.08), duration * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await _active_tween.finished
+	if _robot_root == null or not is_inside_tree():
+		return
+	_robot_root.position = grid_to_world(dest_pos, 0.0)
+	_spawn_burst(_robot_root.position + Vector3(0.0, 0.45, 0.0), col, 12)
+	_kill_primary_tween()
+	_active_tween = create_tween()
+	_active_tween.tween_property(_robot_root, "scale", Vector3.ONE, duration * 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await _active_tween.finished
 
 func animate_move_to(grid_pos: Vector2i, duration: float) -> void:
 	if _robot_root == null or not is_inside_tree():

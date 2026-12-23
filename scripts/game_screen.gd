@@ -23,6 +23,7 @@ const MAX_EXPANDED_STEPS: int = 120
 
 @onready var vp_container: SubViewportContainer = $SafeArea/VBox/BoardFrame/SubViewportContainer
 @onready var sub_vp: SubViewport = $SafeArea/VBox/BoardFrame/SubViewportContainer/SubViewport
+@onready var hint_btn: Button = $SafeArea/VBox/BoardFrame/HudMargin/HintButton
 @onready var tip_label: Label = $SafeArea/VBox/BoardFrame/HudMargin/TipOverlay/TipLabel
 @onready var star_hud_label: Label = $SafeArea/VBox/BoardFrame/HudMargin/HudPill/HudLabel
 
@@ -64,8 +65,12 @@ var _goal_pos: Vector2i = Vector2i.ZERO
 var _start_dir: int = 1
 var _walls: Dictionary = {}
 var _stars_orig: Dictionary = {}
+var _crumble_tiles: Dictionary = {}
 var _switches_map: Dictionary = {}
 var _doors_map: Dictionary = {}
+var _teleporters_map: Dictionary = {}
+var _hint_path: String = ""
+var _hint_active: bool = false
 var _allow_func: bool = false
 var _max_main: int = 12
 var _max_func: int = 0
@@ -96,6 +101,7 @@ func _ready() -> void:
 	back_btn.pressed.connect(_on_back_pressed)
 	mute_btn.pressed.connect(_on_mute_pressed)
 	cam_reset_btn.pressed.connect(_on_cam_reset_pressed)
+	hint_btn.pressed.connect(_on_hint_pressed)
 	vp_container.gui_input.connect(_on_viewport_gui_input)
 
 	tab_main_btn.pressed.connect(_on_tab_changed.bind("MAIN"))
@@ -152,11 +158,15 @@ func _load_level(level_id: int) -> void:
 	_max_func = int(_level_data.get("max_func", 6))
 	_par_cmds = int(_level_data.get("par", 10))
 	_start_dir = int(_level_data.get("start_dir", 1))
+	_hint_path = str(_level_data.get("hint_path", "")).strip_edges().to_upper()
+	_hint_active = false
 
 	_walls.clear()
 	_stars_orig.clear()
+	_crumble_tiles.clear()
 	_switches_map.clear()
 	_doors_map.clear()
+	_teleporters_map.clear()
 
 	var rows: Array = _level_data.get("grid", []) as Array
 	_grid_h = rows.size()
@@ -175,6 +185,8 @@ func _load_level(level_id: int) -> void:
 				_goal_pos = gp
 			elif c == "*":
 				_stars_orig[gp] = true
+			elif c == "B":
+				_crumble_tiles[gp] = true
 
 	var sw_var: Variant = _level_data.get("switches", [])
 	if sw_var is Array:
@@ -189,6 +201,17 @@ func _load_level(level_id: int) -> void:
 			if dr_item is Dictionary:
 				var dd: Dictionary = dr_item as Dictionary
 				_doors_map[Vector2i(int(dd.get("x", 0)), int(dd.get("y", 0)))] = str(dd.get("color", "cyan"))
+
+	var tp_var: Variant = _level_data.get("teleporters", [])
+	if tp_var is Array:
+		for tp_item: Variant in (tp_var as Array):
+			if tp_item is Dictionary:
+				var td: Dictionary = tp_item as Dictionary
+				var pa: Vector2i = Vector2i(int(td.get("ax", 0)), int(td.get("ay", 0)))
+				var pb: Vector2i = Vector2i(int(td.get("bx", 0)), int(td.get("by", 0)))
+				var tcol: String = str(td.get("color", "magenta"))
+				_teleporters_map[pa] = {"dest": pb, "color": tcol}
+				_teleporters_map[pb] = {"dest": pa, "color": tcol}
 
 	var accent: Color = Color(0.22, 0.74, 0.97, 1.0)
 	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
@@ -207,6 +230,8 @@ func _load_level(level_id: int) -> void:
 
 	tab_row.visible = _allow_func
 	cmd_func_btn.visible = _allow_func
+	hint_btn.visible = (_hint_path != "")
+	hint_btn.text = "? TIP"
 	star_hud_label.text = "★ 0/%d" % _stars_orig.size()
 	status_label.text = "Susun arahan anda, kemudian tekan MULA!"
 	status_label.add_theme_color_override("font_color", Color(0.219608, 0.741176, 0.972549, 1.0))
@@ -214,6 +239,57 @@ func _load_level(level_id: int) -> void:
 	_refresh_queue_ui()
 	_update_tab_styles()
 	_update_controls_state()
+
+func _on_hint_pressed() -> void:
+	if _hint_path == "":
+		return
+	if _hint_active:
+		_hint_active = false
+		_board.call("clear_hints")
+		hint_btn.text = "? TIP"
+		tip_label.text = str(_level_data.get("tip", ""))
+		_sfx.call("play_sfx", "tap")
+		return
+
+	_hint_active = true
+	hint_btn.text = "TUTUP TIP"
+	_sfx.call("play_sfx", "hint")
+
+	# Walk first 6 commands of BFS hint_path to highlight upcoming path tiles in 3D
+	var preview_tiles: Array[Vector2i] = []
+	var seen_tiles: Dictionary = {}
+	var sim_pos: Vector2i = _start_pos
+	var sim_dir: int = _start_dir
+	var step_labels: PackedStringArray = PackedStringArray()
+	var preview_cmds: int = mini(_hint_path.length(), 8)
+	for i: int in range(_hint_path.length()):
+		var ch: String = _hint_path.substr(i, 1)
+		if i < preview_cmds:
+			match ch:
+				"F":
+					step_labels.append("↑")
+				"L":
+					step_labels.append("↺")
+				"R":
+					step_labels.append("↻")
+		if ch == "L":
+			sim_dir = posmod(sim_dir + 3, 4)
+		elif ch == "R":
+			sim_dir = posmod(sim_dir + 1, 4)
+		elif ch == "F":
+			sim_pos += DIR_VEC[sim_dir]
+			if not seen_tiles.has(sim_pos) and preview_tiles.size() < 5:
+				seen_tiles[sim_pos] = true
+				preview_tiles.append(sim_pos)
+			if _teleporters_map.has(sim_pos):
+				var tp_info: Dictionary = _teleporters_map[sim_pos] as Dictionary
+				sim_pos = tp_info["dest"] as Vector2i
+				if not seen_tiles.has(sim_pos) and preview_tiles.size() < 5:
+					seen_tiles[sim_pos] = true
+					preview_tiles.append(sim_pos)
+
+	_board.call("show_hint_tiles", preview_tiles)
+	tip_label.text = "Petunjuk (%d langkah awal): %s" % [preview_cmds, " ".join(step_labels)]
 
 func _on_viewport_gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -522,8 +598,10 @@ func _run_program() -> void:
 	var dir_idx: int = _start_dir
 	var collected_stars: Dictionary = {}
 	var opened_colors: Dictionary = {}
+	var broken_tiles: Dictionary = {}
 	var total_stars: int = _stars_orig.size()
 	star_hud_label.text = "★ 0/%d" % total_stars
+	_board.call("add_trail_at", pos)
 
 	status_label.text = "Robot sedang bergerak..."
 	status_label.add_theme_color_override("font_color", Color(0.219608, 0.741176, 0.972549, 1.0))
@@ -535,6 +613,7 @@ func _run_program() -> void:
 
 	var step_dur: float = 0.19 if _fast_speed else 0.34
 	var turn_dur: float = 0.15 if _fast_speed else 0.25
+	var tp_dur: float = 0.22 if _fast_speed else 0.36
 
 	for step_dict: Dictionary in plan:
 		if my_token != _run_token or not is_inside_tree():
@@ -573,6 +652,14 @@ func _run_program() -> void:
 				_handle_fail("Langgar dinding! Pusing lebih awal sebelum Maju.")
 				return
 
+			if broken_tiles.has(next_pos):
+				_sfx.call("play_sfx", "bump")
+				await _board.animate_bump(dvec, 0.32)
+				if my_token != _run_token or not is_inside_tree():
+					return
+				_handle_fail("Jubin sudah runtuh! Rancang laluan sekali lalu.")
+				return
+
 			if _doors_map.has(next_pos):
 				var door_col: String = str(_doors_map[next_pos])
 				if not opened_colors.has(door_col):
@@ -584,26 +671,35 @@ func _run_program() -> void:
 					_handle_fail("Pintu %s berkunci! Pijak suis %s dahulu." % [col_bm, col_bm])
 					return
 
+			# Leaving a crumble tile causes it to collapse behind the robot
+			var prev_pos: Vector2i = pos
+			if _crumble_tiles.has(prev_pos) and not broken_tiles.has(prev_pos):
+				broken_tiles[prev_pos] = true
+				_board.call("collapse_crumble_at", prev_pos)
+				_sfx.call("play_sfx", "crumble")
+
 			pos = next_pos
 			_sfx.call("play_sfx", "step")
 			await _board.animate_move_to(pos, step_dur)
 			if my_token != _run_token or not is_inside_tree():
 				return
 
-			if _stars_orig.has(pos) and not collected_stars.has(pos):
-				collected_stars[pos] = true
-				_board.call("collect_star_at", pos)
-				_sfx.call("play_sfx", "star")
-				star_hud_label.text = "★ %d/%d" % [collected_stars.size(), total_stars]
+			_board.call("add_trail_at", pos)
+			_check_tile_events(pos, collected_stars, opened_colors, total_stars)
 
-			if _switches_map.has(pos):
-				var sw_col: String = str(_switches_map[pos])
-				if not opened_colors.has(sw_col):
-					opened_colors[sw_col] = true
-					_board.call("activate_switch_color", sw_col)
-					_sfx.call("play_sfx", "switch_on")
-					var sw_bm: String = "jingga" if sw_col == "orange" else "biru"
-					status_label.text = "Suis %s diaktifkan — pintu dibuka!" % sw_bm
+			# Single-hop bidirectional teleport on arrival (no bounce-back)
+			if _teleporters_map.has(pos):
+				var tp_info: Dictionary = _teleporters_map[pos] as Dictionary
+				var dest: Vector2i = tp_info["dest"] as Vector2i
+				var tcol: String = str(tp_info.get("color", "magenta"))
+				_sfx.call("play_sfx", "teleport")
+				status_label.text = "Teleport diaktifkan!"
+				await _board.animate_teleport(dest, tcol, tp_dur)
+				if my_token != _run_token or not is_inside_tree():
+					return
+				pos = dest
+				_board.call("add_trail_at", pos)
+				_check_tile_events(pos, collected_stars, opened_colors, total_stars)
 
 			if pos == _goal_pos:
 				_sfx.call("play_sfx", "win")
@@ -617,6 +713,22 @@ func _run_program() -> void:
 		return
 	_sfx.call("play_sfx", "bump")
 	_handle_fail("Arahan tamat sebelum sampai ke portal hijau!")
+
+func _check_tile_events(pos: Vector2i, collected_stars: Dictionary, opened_colors: Dictionary, total_stars: int) -> void:
+	if _stars_orig.has(pos) and not collected_stars.has(pos):
+		collected_stars[pos] = true
+		_board.call("collect_star_at", pos)
+		_sfx.call("play_sfx", "star")
+		star_hud_label.text = "★ %d/%d" % [collected_stars.size(), total_stars]
+
+	if _switches_map.has(pos):
+		var sw_col: String = str(_switches_map[pos])
+		if not opened_colors.has(sw_col):
+			opened_colors[sw_col] = true
+			_board.call("activate_switch_color", sw_col)
+			_sfx.call("play_sfx", "switch_on")
+			var sw_bm: String = "jingga" if sw_col == "orange" else "biru"
+			status_label.text = "Suis %s diaktifkan — pintu dibuka!" % sw_bm
 
 func _handle_fail(reason: String) -> void:
 	_is_running = false

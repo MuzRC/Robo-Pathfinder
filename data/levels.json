@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "zones": [
     {
       "id": 1,
@@ -15,6 +15,11 @@
       "id": 3,
       "title": "Zon 3 • Cabaran Master",
       "subtitle": "Grid 7×7 — Gunakan fungsi P1 untuk bawah had Par"
+    },
+    {
+      "id": 4,
+      "title": "Zon 4 • Jubin Runtuh & Teleport",
+      "subtitle": "Tahap 16–25 — Laluan sekali lalu & portal kembar"
     }
   ],
   "levels": [
@@ -36,7 +41,9 @@
         "....."
       ],
       "switches": [],
-      "doors": []
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "FFFF"
     },
     {
       "id": 2,
@@ -56,7 +63,9 @@
         "....."
       ],
       "switches": [],
-      "doors": []
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "FFFLFFFRFLLFFFF"
     },
     {
       "id": 3,
@@ -76,7 +85,9 @@
         "#..*."
       ],
       "switches": [],
-      "doors": []
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "FFFRFFFFRFRFF"
     },
     {
       "id": 4,
@@ -96,7 +107,9 @@
         "S*..."
       ],
       "switches": [],
-      "doors": []
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "RFFLFFLFFRFFRFFFF"
     },
     {
       "id": 5,
@@ -116,7 +129,9 @@
         "S...."
       ],
       "switches": [],
-      "doors": []
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "LFFRFLLFRFFRFFFFRFFRF"
     },
     {
       "id": 6,
@@ -149,7 +164,9 @@
           "y": 4,
           "color": "cyan"
         }
-      ]
+      ],
+      "teleporters": [],
+      "hint_path": "FFFFFLLFLFFFFRFFRFF"
     },
     {
       "id": 7,
@@ -182,7 +199,9 @@
           "y": 2,
           "color": "cyan"
         }
-      ]
+      ],
+      "teleporters": [],
+      "hint_path": "FFLFLLFLFFFLFFFLFFFRFFLFF"
     },
     {
       "id": 8,
@@ -225,7 +244,9 @@
           "y": 2,
           "color": "orange"
         }
-      ]
+      ],
+      "teleporters": [],
+      "hint_path": "FFFFFLLFLFFFFFRFFFFRFFF"
     },
     {
       "id": 9,
@@ -258,7 +279,9 @@
           "y": 1,
           "color": "cyan"
         }
-      ]
+      ],
+      "teleporters": [],
+      "hint_path": "FFFRFFLLFFFRFFLFFLFF"
     },
     {
       "id": 10,
@@ -301,7 +324,9 @@
           "y": 1,
           "color": "orange"
         }
-      ]
+      ],
+      "teleporters": [],
+      "hint_path": "FFFFRFFRFFFFFLFFFLLFFFFFRFFRFFFFLFFFRF"
     },
     {
       "id": 11,
@@ -323,7 +348,9 @@
         "S######"
       ],
       "switches": [],
-      "doors": []
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "LFFRFLFRFLFRFLFRFLFRFF"
     },
     {
       "id": 12,
@@ -345,7 +372,9 @@
         "*......"
       ],
       "switches": [],
-      "doors": []
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "FFFFFFRFFFFFFRFFFFFFLLFLFFRFFFLFFLFF"
     },
     {
       "id": 13,
@@ -389,7 +418,9 @@
           "y": 4,
           "color": "orange"
         }
-      ]
+      ],
+      "teleporters": [],
+      "hint_path": "FFFFFFRFFFFFFRFFFFFFLLFFFFLFFLFF"
     },
     {
       "id": 14,
@@ -423,13 +454,15 @@
           "y": 4,
           "color": "cyan"
         }
-      ]
+      ],
+      "teleporters": [],
+      "hint_path": "FFLFLLFLFFFLFFFLLFRFFRFLFFFRFFFRFFRFLFFF"
     },
     {
       "id": 15,
       "zone": 3,
       "title": "Legenda Pathfinder",
-      "tip": "Cabaran terakhir! Dua suis, dua pintu dan tiga bintang di labirin 7×7.",
+      "tip": "Cabaran terakhir Zon 3! Dua suis, dua pintu dan tiga bintang di labirin 7×7.",
       "start_dir": 1,
       "allow_func": true,
       "par": 29,
@@ -467,7 +500,374 @@
           "y": 3,
           "color": "orange"
         }
-      ]
+      ],
+      "teleporters": [],
+      "hint_path": "FFFFFLLFLFFLFLLFLFFRFFLLFFRFLFFLF"
+    },
+    {
+      "id": 16,
+      "zone": 4,
+      "title": "Jubin Runtuh",
+      "tip": "Jubin retak ambar akan runtuh selepas robot melangkah keluar daripadanya!",
+      "start_dir": 1,
+      "allow_func": false,
+      "grid": [
+        ".....",
+        ".#B#.",
+        "S.*BG",
+        ".#B#.",
+        "..*.."
+      ],
+      "switches": [],
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "FFRFFLFFLFF",
+      "par": 13,
+      "max_main": 19,
+      "max_func": 0
+    },
+    {
+      "id": 17,
+      "zone": 4,
+      "title": "Jambatan Rapuh",
+      "tip": "Kutip bintang di lorong bawah sebelum melintasi jambatan jubin runtuh!",
+      "start_dir": 1,
+      "allow_func": false,
+      "grid": [
+        "S.B.*",
+        "###B#",
+        "G.B..",
+        "#.#*#",
+        "..#.."
+      ],
+      "switches": [],
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "FFFFLLFLFFFLLFLFFF",
+      "par": 20,
+      "max_main": 26,
+      "max_func": 0
+    },
+    {
+      "id": 18,
+      "zone": 4,
+      "title": "Portal Kembar",
+      "tip": "Pijak pad teleport merah jambu untuk melompat terus merentasi dinding!",
+      "start_dir": 1,
+      "allow_func": false,
+      "grid": [
+        "S..*#",
+        "###.#",
+        ".*..#",
+        "#####",
+        ".*..G"
+      ],
+      "switches": [],
+      "doors": [],
+      "teleporters": [
+        {
+          "ax": 3,
+          "ay": 2,
+          "bx": 0,
+          "by": 4,
+          "color": "magenta"
+        }
+      ],
+      "hint_path": "FFFRFFLFLLFFFLLFFFFFF",
+      "par": 23,
+      "max_main": 29,
+      "max_func": 0
+    },
+    {
+      "id": 19,
+      "zone": 4,
+      "title": "Lompatan Bintang",
+      "tip": "Gunakan teleport merah jambu & limau untuk menyeberang ke pulau portal!",
+      "start_dir": 1,
+      "allow_func": false,
+      "grid": [
+        "S.*.#.",
+        "###.#.",
+        "....#.",
+        "######",
+        ".*..#G",
+        "....#."
+      ],
+      "switches": [],
+      "doors": [],
+      "teleporters": [
+        {
+          "ax": 3,
+          "ay": 2,
+          "bx": 0,
+          "by": 4,
+          "color": "magenta"
+        },
+        {
+          "ax": 3,
+          "ay": 5,
+          "bx": 5,
+          "by": 5,
+          "color": "lime"
+        }
+      ],
+      "hint_path": "FFFRFFLFFFRFLLF",
+      "par": 17,
+      "max_main": 23,
+      "max_func": 0
+    },
+    {
+      "id": 20,
+      "zone": 4,
+      "title": "Lorong Kaca",
+      "tip": "Rancang laluan sekali lalu melalui jubin runtuh — tekan '? TIP' jika buntu!",
+      "start_dir": 2,
+      "allow_func": false,
+      "grid": [
+        "S.#..G",
+        "B.#.B#",
+        ".B*.B.",
+        ".#.B..",
+        ".B*B.#",
+        "......"
+      ],
+      "switches": [],
+      "doors": [],
+      "teleporters": [],
+      "hint_path": "FFFFLFFLFFRFFLFFRF",
+      "par": 20,
+      "max_main": 26,
+      "max_func": 0
+    },
+    {
+      "id": 21,
+      "zone": 4,
+      "title": "Suis & Warp",
+      "tip": "Teleport ke pulau sebelah untuk pijak suis biru, kemudian buka pintu!",
+      "start_dir": 1,
+      "allow_func": false,
+      "grid": [
+        "S.*..#",
+        "####.#",
+        "G.#.*#",
+        "..####",
+        ".*...#",
+        "..##.#"
+      ],
+      "switches": [
+        {
+          "x": 4,
+          "y": 4,
+          "color": "cyan"
+        }
+      ],
+      "doors": [
+        {
+          "x": 1,
+          "y": 2,
+          "color": "cyan"
+        }
+      ],
+      "teleporters": [
+        {
+          "ax": 4,
+          "ay": 0,
+          "bx": 0,
+          "by": 4,
+          "color": "magenta"
+        }
+      ],
+      "hint_path": "FFFFFLLFLFFLLFFFF",
+      "par": 19,
+      "max_main": 25,
+      "max_func": 0
+    },
+    {
+      "id": 22,
+      "zone": 4,
+      "title": "Jambatan Berpintu",
+      "tip": "Rentasi jubin runtuh ke suis biru, kemudian teleport ke pulau selatan!",
+      "start_dir": 1,
+      "allow_func": true,
+      "grid": [
+        "S.B.*.",
+        "####.#",
+        "....#G",
+        ".##.#.",
+        ".*B.#.",
+        "......"
+      ],
+      "switches": [
+        {
+          "x": 5,
+          "y": 0,
+          "color": "cyan"
+        }
+      ],
+      "doors": [
+        {
+          "x": 5,
+          "y": 3,
+          "color": "cyan"
+        }
+      ],
+      "teleporters": [
+        {
+          "ax": 4,
+          "ay": 1,
+          "bx": 0,
+          "by": 5,
+          "color": "magenta"
+        }
+      ],
+      "hint_path": "FFFFFLLFLFLFLFLLFLFFFFLFFF",
+      "par": 24,
+      "max_main": 32,
+      "max_func": 6
+    },
+    {
+      "id": 23,
+      "zone": 4,
+      "title": "Labirin Kuantum",
+      "tip": "Dua warna teleport menghubungkan ketiga-tiga sektor papan 7×7!",
+      "start_dir": 1,
+      "allow_func": true,
+      "grid": [
+        "S.*..#.",
+        "####.#.",
+        "..*..#.",
+        "#######",
+        ".*..#..",
+        ".##.#*G",
+        "....#.."
+      ],
+      "switches": [],
+      "doors": [],
+      "teleporters": [
+        {
+          "ax": 4,
+          "ay": 2,
+          "bx": 0,
+          "by": 6,
+          "color": "magenta"
+        },
+        {
+          "ax": 3,
+          "ay": 4,
+          "bx": 6,
+          "by": 6,
+          "color": "lime"
+        }
+      ],
+      "hint_path": "FFFFRFFLFLLFFFLLFFLFFRFFFLFLFLLF",
+      "par": 30,
+      "max_main": 38,
+      "max_func": 6
+    },
+    {
+      "id": 24,
+      "zone": 4,
+      "title": "Ujian Rapuh",
+      "tip": "Gabungkan jubin runtuh, suis biru, teleport & P1 di labirin 7×7!",
+      "start_dir": 1,
+      "allow_func": true,
+      "grid": [
+        "S.B.*..",
+        "#####.#",
+        "..*...#",
+        ".####.#",
+        ".#G...#",
+        ".##.#.#",
+        "..*...."
+      ],
+      "switches": [
+        {
+          "x": 6,
+          "y": 6,
+          "color": "cyan"
+        }
+      ],
+      "doors": [
+        {
+          "x": 3,
+          "y": 4,
+          "color": "cyan"
+        }
+      ],
+      "teleporters": [
+        {
+          "ax": 6,
+          "ay": 0,
+          "bx": 0,
+          "by": 2,
+          "color": "magenta"
+        }
+      ],
+      "hint_path": "FFFFFFFFFFFRFFFFLFLLFFFFLLFLFFLF",
+      "par": 27,
+      "max_main": 38,
+      "max_func": 6
+    },
+    {
+      "id": 25,
+      "zone": 4,
+      "title": "Grand Master 25",
+      "tip": "Cabaran puncak Zon 4! Dua suis, dua teleport, jubin runtuh & 3 bintang!",
+      "start_dir": 1,
+      "allow_func": true,
+      "grid": [
+        "S.B.*.#",
+        "#####.#",
+        "..*#.##",
+        "##.#.##",
+        "...#B#G",
+        ".*.#...",
+        "...##.."
+      ],
+      "switches": [
+        {
+          "x": 5,
+          "y": 0,
+          "color": "cyan"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "color": "orange"
+        }
+      ],
+      "doors": [
+        {
+          "x": 5,
+          "y": 5,
+          "color": "cyan"
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "color": "orange"
+        }
+      ],
+      "teleporters": [
+        {
+          "ax": 5,
+          "ay": 1,
+          "bx": 0,
+          "by": 2,
+          "color": "magenta"
+        },
+        {
+          "ax": 1,
+          "ay": 6,
+          "bx": 4,
+          "by": 2,
+          "color": "lime"
+        }
+      ],
+      "hint_path": "FFFFFRFLFFRFFRFFLFLFRFFFFLFFLF",
+      "par": 27,
+      "max_main": 36,
+      "max_func": 6
     }
   ]
 }

@@ -69,6 +69,18 @@ func _build_streams() -> void:
 		{"f0": 783.99, "f1": 987.77, "dur": 0.13, "amp": 0.28, "wave": "sine"}
 	])
 	_streams["bump"] = _make_tone(175.0, 75.0, 0.22, 0.36, "saw")
+	_streams["crumble"] = _make_sequence([
+		{"f0": 260.0, "f1": 150.0, "dur": 0.07, "amp": 0.26, "wave": "saw"},
+		{"f0": 135.0, "f1": 68.0, "dur": 0.16, "amp": 0.28, "wave": "triangle"}
+	])
+	_streams["teleport"] = _make_sequence([
+		{"f0": 320.0, "f1": 980.0, "dur": 0.12, "amp": 0.24, "wave": "sine"},
+		{"f0": 980.0, "f1": 520.0, "dur": 0.13, "amp": 0.22, "wave": "triangle"}
+	])
+	_streams["hint"] = _make_sequence([
+		{"f0": 659.25, "f1": 783.99, "dur": 0.075, "amp": 0.22, "wave": "sine"},
+		{"f0": 987.77, "f1": 1046.5, "dur": 0.11, "amp": 0.24, "wave": "sine"}
+	])
 	_streams["win"] = _make_sequence([
 		{"f0": 523.25, "f1": 523.25, "dur": 0.10, "amp": 0.28, "wave": "triangle"},
 		{"f0": 659.25, "f1": 659.25, "dur": 0.10, "amp": 0.28, "wave": "triangle"},
