@@ -37,27 +37,39 @@ STATUS KERJA
 ================================================================
 [SUDAH DILAKSANAKAN]
 - Menjana prototaip web HTML5 (2D & 3D isometrik Three.js) untuk rujukan reka bentuk.
-- Menetapkan hala tuju projek ke Godot 4.
+- Menetapkan hala tuju projek ke Godot 4.6.
 - Menyediakan fail handoff.txt awal beserta arahan tetap projek.
 - Menjana workflow CI/CD GitHub Actions (.github/workflows/build-apk.yml) khusus untuk Robo Pathfinder tanpa windows_exe, dengan VERSION_OFFSET=0.
+- Fasa 1 (Skrin Mula): Menjana semula pakej robo_pathfinder_fasa1_skrin_mula.zip mengandungi project.godot, export_presets.cfg, version.json, icon.svg, scenes/main_menu.tscn, dan scripts/main_menu.gd (termasuk butang MULA BERMAIN, PILIH TAHAP, SEMAK KEMAS KINI, dan KELUAR).
 
 [SEDANG DILAKSANAKAN]
-- Integrasi fail .github/workflows/build-apk.yml dan handoff.txt ke dalam repositori melalui Termux.
+- Muat naik & push fail Fasa 1 (Skrin Mula) ke repositori melalui Termux untuk ujian build APK pertama.
 
 [DALAM PERANCANGAN]
-- Fasa 1: Fail teras Godot (project.godot, export_presets.cfg, version.json).
-- Fasa 2: Logik permainan pathfinding 3D isometrik (grid, tahap, robot, kamera, UI kawalan arahan).
-- Fasa 3: Butang semakan kemas kini manual dalam aplikasi (muat turun latar belakang berterusan walau skrin padam + auto-install tanpa freeze).
+- Fasa 2: Logik permainan pathfinding 3D isometrik (grid, tahap dalam levels.json, robot, kamera, UI kawalan arahan) dan skrin pilih tahap.
+- Fasa 3: Sistem kemas kini manual dalam aplikasi (muat turun latar belakang berterusan walau skrin padam + auto-install APK tanpa freeze + sokongan patch .pck).
+
+================================================================
+SEMAKAN CIRI KEMAS KINI MANUAL (ARAHAN #8)
+================================================================
+- Butang "SEMAK KEMAS KINI" sudah diletakkan pada skrin mula (scenes/main_menu.tscn).
+- Kebenaran Android (internet, access_network_state, request_install_packages, wake_lock) sudah diaktifkan dalam export_presets.cfg.
+- Logik muat turun berterusan latar belakang (walau skrin off) & auto-install tanpa freeze belum dilaksanakan — dijadualkan pada Fasa 3.
 
 ================================================================
 REKOD STRUKTUR FAIL
 ================================================================
-[DITAMBAH / DIJANA — PAKEJ: robo_pathfinder_workflow.zip]
-- .github/workflows/build-apk.yml  (Baru: workflow CI/CD full_apk & pck_patch, VERSION_OFFSET=0)
-- handoff.txt                      (Dikemas kini: rekod status & struktur fail)
+[DITAMBAH / DIJANA — PAKEJ: robo_pathfinder_fasa1_skrin_mula.zip]
+- project.godot           (Baru: konfigurasi teras Godot 4.6, skrin utama main_menu.tscn)
+- export_presets.cfg      (Baru: preset Android & AndroidPatch dengan kebenaran auto-update)
+- version.json            (Baru: metadata versi awal v1.0.0)
+- icon.svg                (Baru: ikon aplikasi Robo Pathfinder)
+- scenes/main_menu.tscn   (Baru: paparan skrin mula responsif mod gelap)
+- scripts/main_menu.gd    (Baru: skrip kawalan butang & animasi ringan ikon robot)
+- handoff.txt             (Dikemas kini: rekod Fasa 1 & semakan ciri kemas kini)
 
-[DIBUANG / DIABAIKAN DARI TEMPLAT RUJUKAN]
-- Fungsi windows_exe & windows_version_override telah dibuang.
+[FAIL SEDIA ADA — TIDAK DIUBAH]
+- .github/workflows/build-apk.yml
 
 ================================================================
 ARAHAN GIT CLONE (RUJUKAN)
