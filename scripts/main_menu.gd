@@ -2,6 +2,7 @@ extends Control
 
 const AvatarData = preload("res://scripts/avatar_data.gd")
 const TrophyData = preload("res://scripts/trophy_data.gd")
+const LevelRepository = preload("res://scripts/level_repository.gd")
 
 @onready var profile_card: Button = $SafeArea/VBoxContainer/ProfileBar
 @onready var mini_avatar_rect: TextureRect = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/MiniAvatarFrame/MiniAvatarTex
@@ -30,7 +31,6 @@ var _hero_base_y: float = 0.0
 func _ready() -> void:
 	var app_ver: String = str(ProjectSettings.get_setting("application/config/version", "1.0.5"))
 	version_label.text = "v%s • MuzRC" % app_ver
-	status_label.text = "Sedia untuk memulakan misi!"
 
 	if robot_card != null:
 		_hero_base_y = robot_card.position.y
@@ -60,6 +60,9 @@ func _refresh_profile_ui() -> void:
 	var t_count: int = 0
 	var t_total: int = TrophyData.get_total_count()
 	var acc_count: int = 1
+	var total_lvls: int = LevelRepository.get_total_levels()
+	var lvls_done: int = 0
+	var tot_stars: int = 0
 
 	if profile_node != null:
 		p_name = str(profile_node.get("player_name"))
@@ -68,11 +71,19 @@ func _refresh_profile_ui() -> void:
 			t_count = int(profile_node.call("get_unlocked_count"))
 		if profile_node.has_method("get_account_count"):
 			acc_count = int(profile_node.call("get_account_count"))
+		if profile_node.has_method("get_stat"):
+			lvls_done = int(profile_node.call("get_stat", "levels_completed"))
+			tot_stars = int(profile_node.call("get_stat", "total_stars"))
 
 	player_name_label.text = p_name
 	edit_hint_label.text = "Akaun aktif • %d disimpan" % acc_count
 	btn_switch_account.text = "TUKAR AKAUN (%d)" % acc_count
 	trophy_pill_label.text = "TROFI %d/%d" % [t_count, t_total]
+
+	if total_lvls > 0:
+		status_label.text = "Kemajuan: %d/%d tahap selesai • %d/%d bintang" % [lvls_done, total_lvls, tot_stars, total_lvls * 3]
+	else:
+		status_label.text = "Sedia untuk memulakan misi!"
 
 	var tex: Texture2D = AvatarData.get_texture(p_avatar)
 	var accent: Color = AvatarData.get_accent_color(p_avatar)
@@ -111,10 +122,17 @@ func _on_switch_account_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/account_screen.tscn")
 
 func _on_play_pressed() -> void:
-	status_label.text = "Paparan permainan (Fasa 2) sedang dibangunkan."
+	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
+	var total_lvls: int = maxi(1, LevelRepository.get_total_levels())
+	var next_id: int = 1
+	if profile_node != null and profile_node.has_method("get_next_uncompleted_level"):
+		next_id = int(profile_node.call("get_next_uncompleted_level", total_lvls))
+	if profile_node != null and profile_node.has_method("set_current_level_id"):
+		profile_node.call("set_current_level_id", next_id)
+	get_tree().change_scene_to_file("res://scenes/game_screen.tscn")
 
 func _on_levels_pressed() -> void:
-	status_label.text = "Senarai tahap (levels.json) akan disambungkan pada Fasa 2."
+	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
 
 func _on_trophy_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/trophy_room.tscn")

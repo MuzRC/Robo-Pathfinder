@@ -1,0 +1,473 @@
+{
+  "schema_version": 1,
+  "zones": [
+    {
+      "id": 1,
+      "title": "Zon 1 • Asas & Kawalan",
+      "subtitle": "Grid 5×5 — Belajar Maju, Kiri & Kanan"
+    },
+    {
+      "id": 2,
+      "title": "Zon 2 • Suis & Pintu",
+      "subtitle": "Grid 6×6 — Buka halangan berkunci mengikut warna"
+    },
+    {
+      "id": 3,
+      "title": "Zon 3 • Cabaran Master",
+      "subtitle": "Grid 7×7 — Gunakan fungsi P1 untuk bawah had Par"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "zone": 1,
+      "title": "Langkah Pertama",
+      "tip": "Tekan Maju untuk melangkah ke portal hijau sambil mengutip bintang!",
+      "start_dir": 1,
+      "allow_func": false,
+      "par": 4,
+      "max_main": 10,
+      "max_func": 0,
+      "grid": [
+        ".....",
+        ".#.#.",
+        "S.*.G",
+        ".#.#.",
+        "....."
+      ],
+      "switches": [],
+      "doors": []
+    },
+    {
+      "id": 2,
+      "zone": 1,
+      "title": "Belok Pertama",
+      "tip": "Guna Kiri atau Kanan untuk pusing 90° sebelum Maju.",
+      "start_dir": 1,
+      "allow_func": false,
+      "par": 16,
+      "max_main": 22,
+      "max_func": 0,
+      "grid": [
+        "G...*",
+        "###..",
+        "....#",
+        "S.*..",
+        "....."
+      ],
+      "switches": [],
+      "doors": []
+    },
+    {
+      "id": 3,
+      "zone": 1,
+      "title": "Lorong Berliku",
+      "tip": "Ikut laluan U dan kumpul semua bintang emas di papan!",
+      "start_dir": 1,
+      "allow_func": false,
+      "par": 14,
+      "max_main": 20,
+      "max_func": 0,
+      "grid": [
+        "S.*.#",
+        "##..#",
+        "#.G.#",
+        "#.*.#",
+        "#..*."
+      ],
+      "switches": [],
+      "doors": []
+    },
+    {
+      "id": 4,
+      "zone": 1,
+      "title": "Tembok Kembar",
+      "tip": "Seret skrin 3D untuk memutar kamera dan melihat celah tembok.",
+      "start_dir": 0,
+      "allow_func": false,
+      "par": 18,
+      "max_main": 24,
+      "max_func": 0,
+      "grid": [
+        "..*.G",
+        ".##.#",
+        ".*..#",
+        ".#.##",
+        "S*..."
+      ],
+      "switches": [],
+      "doors": []
+    },
+    {
+      "id": 5,
+      "zone": 1,
+      "title": "Ujian Zon 1",
+      "tip": "Kumpul ketiga-tiga bintang dan sampai ke portal dengan langkah paling sedikit!",
+      "start_dir": 1,
+      "allow_func": false,
+      "par": 22,
+      "max_main": 28,
+      "max_func": 0,
+      "grid": [
+        "*...*",
+        ".#.#.",
+        ".*#G.",
+        ".###.",
+        "S...."
+      ],
+      "switches": [],
+      "doors": []
+    },
+    {
+      "id": 6,
+      "zone": 2,
+      "title": "Suis Pertama",
+      "tip": "Pijak suis biru untuk membuka pintu berkunci biru yang sama warna!",
+      "start_dir": 1,
+      "allow_func": false,
+      "par": 21,
+      "max_main": 28,
+      "max_func": 0,
+      "grid": [
+        "......",
+        "S.*...",
+        ".###..",
+        ".#G#..",
+        ".#.#*.",
+        "......"
+      ],
+      "switches": [
+        {
+          "x": 5,
+          "y": 1,
+          "color": "cyan"
+        }
+      ],
+      "doors": [
+        {
+          "x": 2,
+          "y": 4,
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "zone": 2,
+      "title": "Kunci Tersembunyi",
+      "tip": "Dapatkan suis biru di bawah kiri dahulu sebelum menuju ke pintu.",
+      "start_dir": 2,
+      "allow_func": false,
+      "par": 27,
+      "max_main": 34,
+      "max_func": 0,
+      "grid": [
+        "S.#..G",
+        "..#.#.",
+        ".*#..*",
+        "..#.#.",
+        "....#.",
+        ".*..#."
+      ],
+      "switches": [
+        {
+          "x": 0,
+          "y": 5,
+          "color": "cyan"
+        }
+      ],
+      "doors": [
+        {
+          "x": 4,
+          "y": 2,
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "zone": 2,
+      "title": "Dua Pintu",
+      "tip": "Suis biru membuka pintu biru, suis jingga membuka pintu jingga!",
+      "start_dir": 1,
+      "allow_func": false,
+      "par": 25,
+      "max_main": 32,
+      "max_func": 0,
+      "grid": [
+        "S..*..",
+        "####..",
+        "G.#.*.",
+        "..#...",
+        "..##..",
+        ".*...."
+      ],
+      "switches": [
+        {
+          "x": 5,
+          "y": 0,
+          "color": "cyan"
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "color": "orange"
+        }
+      ],
+      "doors": [
+        {
+          "x": 4,
+          "y": 4,
+          "color": "cyan"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "color": "orange"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "zone": 2,
+      "title": "Bilik Bintang",
+      "tip": "Pijak suis biru sebelum memasuki bilik portal di bahagian atas!",
+      "start_dir": 1,
+      "allow_func": false,
+      "par": 22,
+      "max_main": 30,
+      "max_func": 0,
+      "grid": [
+        "..#G*.",
+        "..#.#.",
+        "..#...",
+        "S.*.##",
+        "##..#.",
+        "...*.."
+      ],
+      "switches": [
+        {
+          "x": 5,
+          "y": 5,
+          "color": "cyan"
+        }
+      ],
+      "doors": [
+        {
+          "x": 3,
+          "y": 1,
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "zone": 2,
+      "title": "Kubu Logik",
+      "tip": "Aktifkan suis biru di utara kemudian suis jingga di timur bawah!",
+      "start_dir": 0,
+      "allow_func": false,
+      "par": 40,
+      "max_main": 48,
+      "max_func": 0,
+      "grid": [
+        ".*.#.G",
+        ".#.#..",
+        ".#.#.#",
+        ".*...#",
+        "S#.##.",
+        "..*..."
+      ],
+      "switches": [
+        {
+          "x": 2,
+          "y": 0,
+          "color": "cyan"
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "color": "orange"
+        }
+      ],
+      "doors": [
+        {
+          "x": 3,
+          "y": 3,
+          "color": "cyan"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "color": "orange"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "zone": 3,
+      "title": "Tangga Berulang",
+      "tip": "Guna tab P1 untuk corak ulangan (cth: Maju, Kanan, Maju, Kiri) supaya jimat blok!",
+      "start_dir": 1,
+      "allow_func": true,
+      "par": 16,
+      "max_main": 26,
+      "max_func": 6,
+      "grid": [
+        "####.*G",
+        "###..##",
+        "##..###",
+        "#.*####",
+        "..#####",
+        "*######",
+        "S######"
+      ],
+      "switches": [],
+      "doors": []
+    },
+    {
+      "id": 12,
+      "zone": 3,
+      "title": "Laluan Spiral",
+      "tip": "Masukkan langkah lurus berulang dalam P1 untuk lepas bawah had par!",
+      "start_dir": 1,
+      "allow_func": true,
+      "par": 28,
+      "max_main": 40,
+      "max_func": 6,
+      "grid": [
+        "S.*...*",
+        "######.",
+        "#.G..#.",
+        "#.##.#.",
+        "#.*..#.",
+        "#.####.",
+        "*......"
+      ],
+      "switches": [],
+      "doors": []
+    },
+    {
+      "id": 13,
+      "zone": 3,
+      "title": "Pintu Berantai",
+      "tip": "Pijak suis biru dahulu untuk membuka laluan bawah ke suis jingga!",
+      "start_dir": 1,
+      "allow_func": true,
+      "par": 24,
+      "max_main": 36,
+      "max_func": 6,
+      "grid": [
+        "S..*...",
+        "#####..",
+        "....#.*",
+        ".##.#..",
+        ".#G..#.",
+        ".###...",
+        ".*....."
+      ],
+      "switches": [
+        {
+          "x": 6,
+          "y": 0,
+          "color": "cyan"
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "color": "orange"
+        }
+      ],
+      "doors": [
+        {
+          "x": 4,
+          "y": 5,
+          "color": "cyan"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "color": "orange"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "zone": 3,
+      "title": "Koridor Cermin",
+      "tip": "Dapatkan suis biru di timur sebelum membuka pintu ke portal!",
+      "start_dir": 2,
+      "allow_func": true,
+      "par": 35,
+      "max_main": 44,
+      "max_func": 6,
+      "grid": [
+        "S.#..*.",
+        "..#..#.",
+        ".*#.#..",
+        ".#..#.#",
+        ".#.##.#",
+        "...*.G.",
+        "###...."
+      ],
+      "switches": [
+        {
+          "x": 6,
+          "y": 0,
+          "color": "cyan"
+        }
+      ],
+      "doors": [
+        {
+          "x": 5,
+          "y": 4,
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "zone": 3,
+      "title": "Legenda Pathfinder",
+      "tip": "Cabaran terakhir! Dua suis, dua pintu dan tiga bintang di labirin 7×7.",
+      "start_dir": 1,
+      "allow_func": true,
+      "par": 29,
+      "max_main": 38,
+      "max_func": 6,
+      "grid": [
+        "S.*...#",
+        ".###.##",
+        "...#.*.",
+        "##.#...",
+        "..*..#G",
+        ".###...",
+        "......."
+      ],
+      "switches": [
+        {
+          "x": 5,
+          "y": 0,
+          "color": "cyan"
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "color": "orange"
+        }
+      ],
+      "doors": [
+        {
+          "x": 4,
+          "y": 5,
+          "color": "cyan"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "color": "orange"
+        }
+      ]
+    }
+  ]
+}

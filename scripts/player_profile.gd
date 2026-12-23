@@ -11,6 +11,7 @@ const DEFAULT_NAME: String = "Juruterbang Robo"
 const DEFAULT_AVATAR: String = "cyber_bot"
 const MAX_NAME_LENGTH: int = 18
 const MAX_ACCOUNTS: int = 8
+const DEFAULT_TOTAL_LEVELS: int = 15
 
 const TrophyData = preload("res://scripts/trophy_data.gd")
 
@@ -19,7 +20,11 @@ var player_name: String = DEFAULT_NAME
 var avatar_id: String = DEFAULT_AVATAR
 var unlocked_trophies: Dictionary = {}
 var level_progress: Dictionary = {}
+var current_streak: int = 0
 var stats: Dictionary = _default_stats()
+
+# Runtime sahaja (tidak disimpan ke fail)
+var current_level_id: int = 1
 
 var _accounts: Dictionary = {}
 var _account_order: Array[String] = []
@@ -123,6 +128,7 @@ func _make_account_dict(acc_id: String, acc_name: String, acc_avatar: String) ->
 		"avatar_id": acc_avatar,
 		"unlocked_trophies": {},
 		"level_progress": {},
+		"current_streak": 0,
 		"stats": _default_stats(),
 		"created_at": now_str,
 		"last_used_at": now_str
@@ -157,6 +163,8 @@ func _normalize_account_dict(acc_id: String, raw: Dictionary) -> Dictionary:
 			if incoming_stats.has(key_str):
 				clean_stats[key_str] = int(incoming_stats[key_str])
 
+	var streak_val: int = maxi(0, int(raw.get("current_streak", 0)))
+
 	var created_str: String = str(raw.get("created_at", now_str)).strip_edges()
 	if created_str == "":
 		created_str = now_str
@@ -170,6 +178,7 @@ func _normalize_account_dict(acc_id: String, raw: Dictionary) -> Dictionary:
 		"avatar_id": clean_avatar,
 		"unlocked_trophies": clean_trophies,
 		"level_progress": clean_progress,
+		"current_streak": streak_val,
 		"stats": clean_stats,
 		"created_at": created_str,
 		"last_used_at": last_used_str
@@ -189,6 +198,7 @@ func _sync_active_to_store() -> void:
 		"avatar_id": avatar_id,
 		"unlocked_trophies": unlocked_trophies.duplicate(true),
 		"level_progress": level_progress.duplicate(true),
+		"current_streak": current_streak,
 		"stats": stats.duplicate(true),
 		"created_at": created_str,
 		"last_used_at": now_str
@@ -202,6 +212,7 @@ func _load_active_from_store() -> void:
 	var data: Dictionary = _accounts[active_account_id] as Dictionary
 	player_name = str(data.get("player_name", DEFAULT_NAME))
 	avatar_id = str(data.get("avatar_id", DEFAULT_AVATAR))
+	current_streak = maxi(0, int(data.get("current_streak", 0)))
 
 	var t_var: Variant = data.get("unlocked_trophies", {})
 	unlocked_trophies = (t_var as Dictionary).duplicate(true) if t_var is Dictionary else {}
@@ -399,7 +410,105 @@ func delete_account(target_account_id: String) -> Dictionary:
 		msg = "Akaun '%s' dipadam. Kini aktif: %s." % [removed_name, player_name]
 	return {"ok": true, "message": msg}
 
-# --- API Profil & Trofi Aktif (Serasi Dengan Fasa 1b) ---
+# --- API Kemajuan Tahap (Fasa 2) ---
+
+func set_current_level_id(level_id: int) -> void:
+	current_level_id = maxi(1, level_id)
+
+func get_current_level_id() -> int:
+	return current_level_id
+
+func get_level_progress(level_id: int) -> Dictionary:
+	var key: String = str(level_id)
+	if not level_progress.has(key):
+		return {"completed": false, "stars": 0, "best_cmds": 0}
+	var entry_var: Variant = level_progress[key]
+	if entry_var is Dictionary:
+		var entry: Dictionary = entry_var as Dictionary
+		return {
+			"completed": bool(entry.get("completed", false)),
+			"stars": int(entry.get("stars", 0)),
+			"best_cmds": int(entry.get("best_cmds", 0))
+		}
+	return {"completed": false, "stars": 0, "best_cmds": 0}
+
+func get_level_stars(level_id: int) -> int:
+	var info: Dictionary = get_level_progress(level_id)
+	return int(info.get("stars", 0))
+
+func is_level_unlocked(level_id: int) -> bool:
+	if level_id <= 1:
+		return true
+	var prev_info: Dictionary = get_level_progress(level_id - 1)
+	return bool(prev_info.get("completed", false))
+
+func get_next_uncompleted_level(total_levels: int = DEFAULT_TOTAL_LEVELS) -> int:
+	for lv_id: int in range(1, total_levels + 1):
+		var info: Dictionary = get_level_progress(lv_id)
+		if not bool(info.get("completed", false)):
+			return lv_id
+	return 1
+
+func record_level_attempt_failed() -> void:
+	current_streak = 0
+	save_profile()
+
+func record_level_result(level_id: int, earned_stars: int, cmd_count: int, clean_win: bool = true) -> Dictionary:
+	var key: String = str(level_id)
+	var prev: Dictionary = get_level_progress(level_id)
+	var prev_stars: int = int(prev.get("stars", 0))
+	var prev_best_cmds: int = int(prev.get("best_cmds", 0))
+
+	var final_stars: int = maxi(prev_stars, clampi(earned_stars, 1, 3))
+	var final_best_cmds: int = cmd_count
+	if prev_best_cmds > 0 and prev_best_cmds < cmd_count:
+		final_best_cmds = prev_best_cmds
+
+	level_progress[key] = {
+		"completed": true,
+		"stars": final_stars,
+		"best_cmds": final_best_cmds
+	}
+
+	if clean_win:
+		current_streak += 1
+	else:
+		current_streak = 1
+
+	var completed_count: int = 0
+	var total_stars_sum: int = 0
+	var perfect_count: int = 0
+	for p_key_var: Variant in level_progress.keys():
+		var p_entry_var: Variant = level_progress[p_key_var]
+		if not (p_entry_var is Dictionary):
+			continue
+		var p_entry: Dictionary = p_entry_var as Dictionary
+		if bool(p_entry.get("completed", false)):
+			completed_count += 1
+			var s_val: int = clampi(int(p_entry.get("stars", 0)), 0, 3)
+			total_stars_sum += s_val
+			if s_val >= 3:
+				perfect_count += 1
+
+	stats["levels_completed"] = completed_count
+	stats["total_stars"] = total_stars_sum
+	stats["perfect_runs"] = perfect_count
+	if current_streak > int(stats.get("best_streak", 0)):
+		stats["best_streak"] = current_streak
+
+	var newly_unlocked: Array[String] = _check_trophies()
+	save_profile()
+	profile_changed.emit()
+	accounts_changed.emit()
+
+	return {
+		"stars": clampi(earned_stars, 1, 3),
+		"best_stars": final_stars,
+		"new_best": final_stars > prev_stars,
+		"new_trophies": newly_unlocked
+	}
+
+# --- API Profil & Trofi Aktif ---
 
 func set_player_name(raw_name: String) -> Dictionary:
 	var cleaned: String = sanitize_name(raw_name)

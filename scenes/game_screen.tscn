@@ -1,0 +1,548 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/game_screen.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_small"]
+bg_color = Color(0.117647, 0.160784, 0.231373, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.278431, 0.333333, 0.411765, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_board_frame"]
+bg_color = Color(0.0431373, 0.0666667, 0.12549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.219608, 0.741176, 0.972549, 0.4)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_pill"]
+bg_color = Color(0.0705882, 0.105882, 0.180392, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.984314, 0.74902, 0.141176, 0.72)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tip_box"]
+bg_color = Color(0.0588235, 0.0901961, 0.164706, 0.86)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_queue_card"]
+bg_color = Color(0.0941176, 0.133333, 0.211765, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.243137, 0.298039, 0.376471, 0.9)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmd_left"]
+bg_color = Color(0.0627451, 0.278431, 0.219608, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.203922, 0.827451, 0.6, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_top = 22.0
+content_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmd_fwd"]
+bg_color = Color(0.054902, 0.352941, 0.545098, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.219608, 0.741176, 0.972549, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_top = 22.0
+content_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmd_right"]
+bg_color = Color(0.329412, 0.172549, 0.0627451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.984314, 0.572549, 0.235294, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_top = 22.0
+content_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmd_func"]
+bg_color = Color(0.215686, 0.156863, 0.360784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.654902, 0.545098, 0.980392, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_top = 22.0
+content_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_run"]
+bg_color = Color(0.0627451, 0.72549, 0.505882, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_top = 18.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_win_card"]
+bg_color = Color(0.0980392, 0.141176, 0.223529, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.984314, 0.74902, 0.141176, 0.9)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+bg_color = Color(0.054902, 0.647059, 0.913725, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_top = 18.0
+content_margin_bottom = 18.0
+
+[node name="GameScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0588235, 0.0901961, 0.164706, 1)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 38
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TopBar" type="HBoxContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackButton" type="Button" parent="SafeArea/VBox/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.941176, 0.980392, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
+text = "← TAHAP"
+
+[node name="LevelInfo" type="VBoxContainer" parent="SafeArea/VBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="LevelTitleLabel" type="Label" parent="SafeArea/VBox/TopBar/LevelInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 28
+text = "TAHAP 1/15 • Langkah Pertama"
+text_overrun_behavior = 3
+
+[node name="LevelSubLabel" type="Label" parent="SafeArea/VBox/TopBar/LevelInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
+theme_override_font_sizes/font_size = 20
+text = "Zon 1 • Seret papan untuk pusing kamera"
+text_overrun_behavior = 3
+
+[node name="MuteButton" type="Button" parent="SafeArea/VBox/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.886275, 0.909804, 0.941176, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
+text = "BUNYI"
+
+[node name="CamResetButton" type="Button" parent="SafeArea/VBox/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.219608, 0.741176, 0.972549, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
+text = "KAMERA"
+
+[node name="BoardFrame" type="PanelContainer" parent="SafeArea/VBox"]
+clip_children = 2
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_board_frame")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="SafeArea/VBox/BoardFrame"]
+layout_mode = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="SafeArea/VBox/BoardFrame/SubViewportContainer"]
+own_world_3d = true
+handle_input_locally = false
+size = Vector2i(1000, 820)
+render_target_update_mode = 4
+
+[node name="HudMargin" type="MarginContainer" parent="SafeArea/VBox/BoardFrame"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="HudPill" type="PanelContainer" parent="SafeArea/VBox/BoardFrame/HudMargin"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_pill")
+
+[node name="HudLabel" type="Label" parent="SafeArea/VBox/BoardFrame/HudMargin/HudPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 26
+text = "★ 0/3"
+
+[node name="TipOverlay" type="PanelContainer" parent="SafeArea/VBox/BoardFrame/HudMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tip_box")
+
+[node name="TipLabel" type="Label" parent="SafeArea/VBox/BoardFrame/HudMargin/TipOverlay"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
+theme_override_font_sizes/font_size = 22
+text = "Tip tahap akan dipaparkan di sini."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="QueueCard" type="PanelContainer" parent="SafeArea/VBox"]
+custom_minimum_size = Vector2(0, 290)
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.85
+theme_override_styles/panel = SubResource("StyleBoxFlat_queue_card")
+
+[node name="QueueMargin" type="MarginContainer" parent="SafeArea/VBox/QueueCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="QueueVBox" type="VBoxContainer" parent="SafeArea/VBox/QueueCard/QueueMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox"]
+layout_mode = 2
+
+[node name="QueueHeaderLabel" type="Label" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.909804, 0.941176, 0.980392, 1)
+theme_override_font_sizes/font_size = 24
+text = "BARISAN MAIN (0/10)"
+
+[node name="ParBadgeLabel" type="Label" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.203922, 0.827451, 0.6, 1)
+theme_override_font_sizes/font_size = 22
+text = "Guna: 0 | Par ≤4"
+
+[node name="TabRow" type="HBoxContainer" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TabMainButton" type="Button" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
+text = "MAIN (0/20)"
+
+[node name="TabFuncButton" type="Button" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
+text = "P1 (0/6)"
+
+[node name="QueueScroll" type="ScrollContainer" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="QueueFlow" type="HFlowContainer" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox/QueueScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="StatusLabel" type="Label" parent="SafeArea/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.219608, 0.741176, 0.972549, 1)
+theme_override_font_sizes/font_size = 24
+text = "Susun arahan anda, kemudian tekan MULA!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CmdRow" type="HBoxContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="CmdLeftButton" type="Button" parent="SafeArea/VBox/CmdRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 1, 0.98, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_cmd_left")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cmd_left")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cmd_left")
+text = "↺ KIRI"
+
+[node name="CmdFwdButton" type="Button" parent="SafeArea/VBox/CmdRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_cmd_fwd")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cmd_fwd")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cmd_fwd")
+text = "↑ MAJU"
+
+[node name="CmdRightButton" type="Button" parent="SafeArea/VBox/CmdRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.96, 0.92, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_cmd_right")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cmd_right")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cmd_right")
+text = "↻ KANAN"
+
+[node name="CmdFuncButton" type="Button" parent="SafeArea/VBox/CmdRow"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.97, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_cmd_func")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cmd_func")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cmd_func")
+text = "P1"
+
+[node name="ActionRow" type="HBoxContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DeleteButton" type="Button" parent="SafeArea/VBox/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.909804, 0.941176, 0.980392, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
+text = "PADAM"
+
+[node name="ClearButton" type="Button" parent="SafeArea/VBox/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.984314, 0.443137, 0.521569, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
+text = "KOSONG"
+
+[node name="SpeedButton" type="Button" parent="SafeArea/VBox/ActionRow"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
+text = "1×"
+
+[node name="RunButton" type="Button" parent="SafeArea/VBox/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.6
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_run")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_run")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_run")
+text = "MULA"
+
+[node name="WinOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.035, 0.07, 0.84)
+
+[node name="WinCard" type="PanelContainer" parent="WinOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -350.0
+offset_right = 430.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_win_card")
+
+[node name="WinMargin" type="MarginContainer" parent="WinOverlay/WinCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 38
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 36
+
+[node name="WinVBox" type="VBoxContainer" parent="WinOverlay/WinCard/WinMargin"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="WinTitleLabel" type="Label" parent="WinOverlay/WinCard/WinMargin/WinVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 44
+text = "TAHAP 1 SELESAI!"
+horizontal_alignment = 1
+
+[node name="WinStarsLabel" type="Label" parent="WinOverlay/WinCard/WinMargin/WinVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 76
+text = "★ ★ ★"
+horizontal_alignment = 1
+
+[node name="WinDetailLabel" type="Label" parent="WinOverlay/WinCard/WinMargin/WinVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.95, 1)
+theme_override_font_sizes/font_size = 28
+text = "• Sampai ke portal sasaran ✓"
+autowrap_mode = 2
+
+[node name="WinTrophyLabel" type="Label" parent="WinOverlay/WinCard/WinMargin/WinVBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.203922, 0.827451, 0.6, 1)
+theme_override_font_sizes/font_size = 26
+text = "Trofi Baharu!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="WinBtnRow" type="HBoxContainer" parent="WinOverlay/WinCard/WinMargin/WinVBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="WinRetryButton" type="Button" parent="WinOverlay/WinCard/WinMargin/WinVBox/WinBtnRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.909804, 0.941176, 0.980392, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
+text = "ULANG"
+
+[node name="WinNextButton" type="Button" parent="WinOverlay/WinCard/WinMargin/WinVBox/WinBtnRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary")
+text = "TAHAP SETERUSNYA"
