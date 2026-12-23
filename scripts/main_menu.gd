@@ -1,35 +1,106 @@
 extends Control
 
+const AvatarData = preload("res://scripts/avatar_data.gd")
+const TrophyData = preload("res://scripts/trophy_data.gd")
+
+@onready var profile_card: Button = $SafeArea/VBoxContainer/ProfileBar
+@onready var mini_avatar_rect: TextureRect = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/MiniAvatarFrame/MiniAvatarTex
+@onready var mini_avatar_frame: PanelContainer = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/MiniAvatarFrame
+@onready var player_name_label: Label = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/PlayerInfo/PlayerNameLabel
+@onready var trophy_pill_label: Label = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/TrophyPill/TrophyPillLabel
+
+@onready var robot_card: PanelContainer = $SafeArea/VBoxContainer/HeroBox/RobotBadge
+@onready var hero_avatar_tex: TextureRect = $SafeArea/VBoxContainer/HeroBox/RobotBadge/HeroAvatarTex
 @onready var version_label: Label = $SafeArea/VBoxContainer/Footer/VersionLabel
 @onready var status_label: Label = $SafeArea/VBoxContainer/StatusLabel
+
 @onready var btn_play: Button = $SafeArea/VBoxContainer/ButtonsBox/PlayButton
 @onready var btn_levels: Button = $SafeArea/VBoxContainer/ButtonsBox/LevelsButton
+@onready var btn_trophy: Button = $SafeArea/VBoxContainer/ButtonsBox/TrophyButton
 @onready var btn_update: Button = $SafeArea/VBoxContainer/ButtonsBox/UpdateButton
 @onready var btn_exit: Button = $SafeArea/VBoxContainer/ButtonsBox/ExitButton
 
 var _bob_time: float = 0.0
-@onready var robot_card: Control = $SafeArea/VBoxContainer/HeroBox/RobotBadge
+var _hero_base_y: float = 0.0
 
 func _ready() -> void:
-	var app_ver: String = str(ProjectSettings.get_setting("application/config/version", "1.0.0"))
+	var app_ver: String = str(ProjectSettings.get_setting("application/config/version", "1.0.5"))
 	version_label.text = "v%s • MuzRC" % app_ver
 	status_label.text = "Sedia untuk memulakan misi!"
 
+	if robot_card != null:
+		_hero_base_y = robot_card.position.y
+
+	profile_card.pressed.connect(_on_profile_pressed)
 	btn_play.pressed.connect(_on_play_pressed)
 	btn_levels.pressed.connect(_on_levels_pressed)
+	btn_trophy.pressed.connect(_on_trophy_pressed)
 	btn_update.pressed.connect(_on_update_pressed)
 	btn_exit.pressed.connect(_on_exit_pressed)
+
+	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
+	if profile_node != null and profile_node.has_signal("profile_changed"):
+		profile_node.connect("profile_changed", _refresh_profile_ui)
+
+	_refresh_profile_ui()
+
+func _refresh_profile_ui() -> void:
+	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
+	var p_name: String = "Juruterbang Robo"
+	var p_avatar: String = "cyber_bot"
+	var t_count: int = 0
+	var t_total: int = TrophyData.get_total_count()
+
+	if profile_node != null:
+		p_name = str(profile_node.get("player_name"))
+		p_avatar = str(profile_node.get("avatar_id"))
+		if profile_node.has_method("get_unlocked_count"):
+			t_count = int(profile_node.call("get_unlocked_count"))
+
+	player_name_label.text = p_name
+	trophy_pill_label.text = "TROFI %d/%d" % [t_count, t_total]
+
+	var tex: Texture2D = AvatarData.get_texture(p_avatar)
+	var accent: Color = AvatarData.get_accent_color(p_avatar)
+	if tex != null:
+		mini_avatar_rect.texture = tex
+		hero_avatar_tex.texture = tex
+
+	_apply_badge_border(robot_card, accent, 28, 4)
+	_apply_badge_border(mini_avatar_frame, accent, 18, 3)
+
+func _apply_badge_border(panel: PanelContainer, border_col: Color, radius: int, width: int) -> void:
+	if panel == null:
+		return
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.117647, 0.160784, 0.231373, 1.0)
+	sb.border_color = border_col
+	sb.border_width_left = width
+	sb.border_width_top = width
+	sb.border_width_right = width
+	sb.border_width_bottom = width
+	sb.corner_radius_top_left = radius
+	sb.corner_radius_top_right = radius
+	sb.corner_radius_bottom_right = radius
+	sb.corner_radius_bottom_left = radius
+	panel.add_theme_stylebox_override("panel", sb)
 
 func _process(delta: float) -> void:
 	_bob_time += delta
 	if robot_card != null:
-		robot_card.position.y = sin(_bob_time * 2.4) * 6.0
+		robot_card.position.y = _hero_base_y + sin(_bob_time * 2.4) * 6.0
+
+func _on_profile_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/profile_screen.tscn")
 
 func _on_play_pressed() -> void:
 	status_label.text = "Paparan permainan (Fasa 2) sedang dibangunkan."
 
 func _on_levels_pressed() -> void:
 	status_label.text = "Senarai tahap (levels.json) akan disambungkan pada Fasa 2."
+
+func _on_trophy_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/trophy_room.tscn")
 
 func _on_update_pressed() -> void:
 	status_label.text = "Sistem kemas kini manual & auto-install akan disambung pada Fasa 3."

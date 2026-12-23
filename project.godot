@@ -11,10 +11,14 @@ config_version=5
 [application]
 
 config/name="Robo Pathfinder"
-config/version="1.0.0"
+config/version="1.0.5"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://icon.svg"
+
+[autoload]
+
+PlayerProfile="*res://scripts/player_profile.gd"
 
 [display]
 

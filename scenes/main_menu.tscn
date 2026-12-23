@@ -1,13 +1,51 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_script"]
 
+[sub_resource type="Gradient" id="Gradient_glow"]
+colors = PackedColorArray(0.0862745, 0.176471, 0.345098, 0.65, 0.0588235, 0.0901961, 0.164706, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+width = 64
+height = 256
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_profile_bar"]
+bg_color = Color(0.0980392, 0.141176, 0.223529, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.219608, 0.741176, 0.972549, 0.42)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_profile_pill"]
+bg_color = Color(0.235294, 0.168627, 0.0509804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.984314, 0.74902, 0.141176, 0.7)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
 bg_color = Color(0.117647, 0.160784, 0.231373, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
 border_color = Color(0.219608, 0.741176, 0.972549, 1)
 corner_radius_top_left = 28
 corner_radius_top_right = 28
@@ -30,6 +68,20 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.278431, 0.333333, 0.411765, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+content_margin_top = 20.0
+content_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_trophy"]
+bg_color = Color(0.196078, 0.145098, 0.0588235, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.984314, 0.74902, 0.141176, 0.72)
 corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
@@ -69,13 +121,14 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0588235, 0.0901961, 0.164706, 1)
 
-[node name="TopGlow" type="ColorRect" parent="."]
+[node name="TopGlow" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 420.0
+offset_bottom = 680.0
 grow_horizontal = 2
-color = Color(0.0823529, 0.14902, 0.282353, 0.55)
+texture = SubResource("GradientTexture2D_glow")
+expand_mode = 1
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -84,22 +137,91 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 72
-theme_override_constants/margin_top = 120
-theme_override_constants/margin_right = 72
-theme_override_constants/margin_bottom = 80
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 84
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 72
 
 [node name="VBoxContainer" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 32
+
+[node name="ProfileBar" type="Button" parent="SafeArea/VBoxContainer"]
+custom_minimum_size = Vector2(0, 128)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_profile_bar")
+theme_override_styles/hover = SubResource("StyleBoxFlat_profile_bar")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_profile_bar")
+
+[node name="ProfileMargin" type="MarginContainer" parent="SafeArea/VBoxContainer/ProfileBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 14
+
+[node name="ProfileRow" type="HBoxContainer" parent="SafeArea/VBoxContainer/ProfileBar/ProfileMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="MiniAvatarFrame" type="PanelContainer" parent="SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="MiniAvatarTex" type="TextureRect" parent="SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/MiniAvatarFrame"]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerInfo" type="VBoxContainer" parent="SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="PlayerNameLabel" type="Label" parent="SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/PlayerInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 34
+text = "Juruterbang Robo"
+text_overrun_behavior = 3
+
+[node name="EditHintLabel" type="Label" parent="SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/PlayerInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
+theme_override_font_sizes/font_size = 24
+text = "Tekan untuk tukar nama & avatar"
+
+[node name="TrophyPill" type="PanelContainer" parent="SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_profile_pill")
+
+[node name="TrophyPillLabel" type="Label" parent="SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/TrophyPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 24
+text = "TROFI 0/10"
 
 [node name="SpacerTop" type="Control" parent="SafeArea/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-size_flags_stretch_ratio = 0.4
+size_flags_stretch_ratio = 0.25
 
 [node name="HeroBox" type="Control" parent="SafeArea/VBoxContainer"]
-custom_minimum_size = Vector2(0, 220)
+custom_minimum_size = Vector2(0, 224)
 layout_mode = 2
 
 [node name="RobotBadge" type="PanelContainer" parent="SafeArea/VBoxContainer/HeroBox"]
@@ -109,56 +231,53 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -95.0
-offset_top = -95.0
-offset_right = 95.0
-offset_bottom = 95.0
+offset_left = -104.0
+offset_top = -104.0
+offset_right = 104.0
+offset_bottom = 104.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
 
-[node name="BadgeIcon" type="Label" parent="SafeArea/VBoxContainer/HeroBox/RobotBadge"]
+[node name="HeroAvatarTex" type="TextureRect" parent="SafeArea/VBoxContainer/HeroBox/RobotBadge"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
-theme_override_font_sizes/font_size = 76
-text = "🤖"
-horizontal_alignment = 1
-vertical_alignment = 1
+expand_mode = 1
+stretch_mode = 5
 
 [node name="TitleBox" type="VBoxContainer" parent="SafeArea/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="GameTitle" type="Label" parent="SafeArea/VBoxContainer/TitleBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
-theme_override_font_sizes/font_size = 74
+theme_override_font_sizes/font_size = 72
 text = "ROBO PATHFINDER"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="SafeArea/VBoxContainer/TitleBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 31
 text = "Teka-Teki Laluan Robot 3D Isometrik"
 horizontal_alignment = 1
 
 [node name="StatusLabel" type="Label" parent="SafeArea/VBoxContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.219608, 0.741176, 0.972549, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 27
 text = "Sedia untuk memulakan misi!"
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="ButtonsBox" type="VBoxContainer" parent="SafeArea/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 22
 
 [node name="PlayButton" type="Button" parent="SafeArea/VBoxContainer/ButtonsBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 38
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary")
@@ -172,6 +291,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary")
 text = "PILIH TAHAP"
+
+[node name="TrophyButton" type="Button" parent="SafeArea/VBoxContainer/ButtonsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_trophy")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_trophy")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_trophy")
+text = "BILIK TROPHY"
 
 [node name="UpdateButton" type="Button" parent="SafeArea/VBoxContainer/ButtonsBox"]
 layout_mode = 2
@@ -203,5 +331,5 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(0.392157, 0.454902, 0.545098, 1)
 theme_override_font_sizes/font_size = 26
-text = "v1.0.0 • MuzRC"
+text = "v1.0.5 • MuzRC"
 horizontal_alignment = 1

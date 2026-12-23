@@ -1,0 +1,305 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/trophy_room.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_back"]
+bg_color = Color(0.117647, 0.160784, 0.231373, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.278431, 0.333333, 0.411765, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 26.0
+content_margin_top = 14.0
+content_margin_right = 26.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_summary"]
+bg_color = Color(0.145098, 0.121569, 0.0666667, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.984314, 0.74902, 0.141176, 0.65)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.0588235, 0.0901961, 0.164706, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.984314, 0.74902, 0.141176, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab"]
+bg_color = Color(0.117647, 0.160784, 0.231373, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_top = 14.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_detail_card"]
+bg_color = Color(0.0980392, 0.141176, 0.223529, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.984314, 0.74902, 0.141176, 0.8)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_close"]
+bg_color = Color(0.054902, 0.647059, 0.913725, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_top = 18.0
+content_margin_bottom = 18.0
+
+[node name="TrophyRoom" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0588235, 0.0901961, 0.164706, 1)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 54
+theme_override_constants/margin_top = 72
+theme_override_constants/margin_right = 54
+theme_override_constants/margin_bottom = 52
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Header" type="HBoxContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="BackButton" type="Button" parent="SafeArea/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.941176, 0.980392, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_back")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_back")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_back")
+text = "← KEMBALI"
+
+[node name="TitleLabel" type="Label" parent="SafeArea/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 44
+text = "BILIK TROPHY"
+vertical_alignment = 1
+
+[node name="SummaryCard" type="PanelContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_summary")
+
+[node name="SummaryMargin" type="MarginContainer" parent="SafeArea/VBox/SummaryCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 26
+
+[node name="SummaryVBox" type="VBoxContainer" parent="SafeArea/VBox/SummaryCard/SummaryMargin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TopRow" type="HBoxContainer" parent="SafeArea/VBox/SummaryCard/SummaryMargin/SummaryVBox"]
+layout_mode = 2
+
+[node name="CountLabel" type="Label" parent="SafeArea/VBox/SummaryCard/SummaryMargin/SummaryVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 34
+text = "0 / 10 Trofi Dibuka"
+
+[node name="PercentLabel" type="Label" parent="SafeArea/VBox/SummaryCard/SummaryMargin/SummaryVBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 34
+text = "0%"
+
+[node name="CollectionBar" type="ProgressBar" parent="SafeArea/VBox/SummaryCard/SummaryMargin/SummaryVBox"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+max_value = 10.0
+show_percentage = false
+
+[node name="ToastLabel" type="Label" parent="SafeArea/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.203922, 0.827451, 0.6, 1)
+theme_override_font_sizes/font_size = 26
+text = "Trofi Baharu Dibuka!"
+horizontal_alignment = 1
+
+[node name="FilterRow" type="HBoxContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AllButton" type="Button" parent="SafeArea/VBox/FilterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
+text = "SEMUA"
+
+[node name="UnlockedButton" type="Button" parent="SafeArea/VBox/FilterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
+text = "DIBUKA"
+
+[node name="LockedButton" type="Button" parent="SafeArea/VBox/FilterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
+text = "BERKUNCI"
+
+[node name="HintLabel" type="Label" parent="SafeArea/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
+theme_override_font_sizes/font_size = 24
+text = "Ketuk mana-mana trofi untuk melihat syarat & butiran penuh."
+horizontal_alignment = 1
+
+[node name="TrophyScroll" type="ScrollContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TrophyGrid" type="GridContainer" parent="SafeArea/VBox/TrophyScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 22
+columns = 2
+
+[node name="DetailOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.035, 0.07, 0.82)
+
+[node name="DetailCard" type="PanelContainer" parent="DetailOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -410.0
+offset_top = -350.0
+offset_right = 410.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_detail_card")
+
+[node name="DetailMargin" type="MarginContainer" parent="DetailOverlay/DetailCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 38
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 36
+
+[node name="DetailVBox" type="VBoxContainer" parent="DetailOverlay/DetailCard/DetailMargin"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 20
+
+[node name="DetailIcon" type="TextureRect" parent="DetailOverlay/DetailCard/DetailMargin/DetailVBox"]
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailTitle" type="Label" parent="DetailOverlay/DetailCard/DetailMargin/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 42
+text = "Nama Trofi"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="DetailTier" type="Label" parent="DetailOverlay/DetailCard/DetailMargin/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 26
+text = "GANGSA • Profil"
+horizontal_alignment = 1
+
+[node name="DetailDesc" type="Label" parent="DetailOverlay/DetailCard/DetailMargin/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.811765, 0.858824, 0.921569, 1)
+theme_override_font_sizes/font_size = 28
+text = "Penerangan trofi."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="DetailStatus" type="Label" parent="DetailOverlay/DetailCard/DetailMargin/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.203922, 0.827451, 0.6, 1)
+theme_override_font_sizes/font_size = 26
+text = "Status: Dibuka"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CloseDetailButton" type="Button" parent="DetailOverlay/DetailCard/DetailMargin/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_close")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_close")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_close")
+text = "TUTUP"
