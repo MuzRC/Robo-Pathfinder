@@ -14,7 +14,8 @@ const TrophyData = preload("res://scripts/trophy_data.gd")
 @onready var save_name_btn: Button = $SafeArea/VBox/NameCard/NameMargin/NameVBox/InputRow/SaveNameButton
 @onready var feedback_label: Label = $SafeArea/VBox/FeedbackLabel
 @onready var avatar_grid: GridContainer = $SafeArea/VBox/AvatarScroll/AvatarGrid
-@onready var open_trophy_btn: Button = $SafeArea/VBox/OpenTrophyButton
+@onready var switch_account_btn: Button = $SafeArea/VBox/BottomActions/SwitchAccountButton
+@onready var open_trophy_btn: Button = $SafeArea/VBox/BottomActions/OpenTrophyButton
 
 var _selected_avatar: String = "cyber_bot"
 var _avatar_cards: Dictionary = {}
@@ -23,16 +24,25 @@ func _ready() -> void:
 	back_btn.pressed.connect(_on_back_pressed)
 	save_name_btn.pressed.connect(_on_save_name_pressed)
 	name_input.text_submitted.connect(_on_name_submitted)
+	switch_account_btn.pressed.connect(_on_switch_account_pressed)
 	open_trophy_btn.pressed.connect(_on_open_trophy_pressed)
 
 	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
 	if profile_node != null:
 		name_input.text = str(profile_node.get("player_name"))
 		_selected_avatar = str(profile_node.get("avatar_id"))
+		if profile_node.has_signal("profile_changed"):
+			profile_node.connect("profile_changed", _on_external_profile_changed)
 	else:
 		name_input.text = "Juruterbang Robo"
 
 	_build_avatar_grid()
+	_refresh_preview()
+
+func _on_external_profile_changed() -> void:
+	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
+	if profile_node != null:
+		name_input.text = str(profile_node.get("player_name"))
 	_refresh_preview()
 
 func _notification(what: int) -> void:
@@ -114,19 +124,23 @@ func _refresh_preview() -> void:
 	var p_name: String = name_input.text.strip_edges()
 	var t_count: int = 0
 	var t_total: int = TrophyData.get_total_count()
+	var acc_count: int = 1
 
 	if profile_node != null:
 		p_name = str(profile_node.get("player_name"))
 		_selected_avatar = str(profile_node.get("avatar_id"))
 		if profile_node.has_method("get_unlocked_count"):
 			t_count = int(profile_node.call("get_unlocked_count"))
+		if profile_node.has_method("get_account_count"):
+			acc_count = int(profile_node.call("get_account_count"))
 
 	var current_data: Dictionary = AvatarData.get_by_id(_selected_avatar)
 	var accent: Color = AvatarData.get_accent_color(_selected_avatar)
 
 	preview_name_label.text = p_name
 	preview_avatar_label.text = "Avatar: %s" % str(current_data.get("name", "Cyber Bot"))
-	preview_trophy_label.text = "Koleksi Trofi: %d / %d" % [t_count, t_total]
+	preview_trophy_label.text = "Trofi: %d/%d • %d Akaun" % [t_count, t_total, acc_count]
+	switch_account_btn.text = "TUKAR AKAUN (%d)" % acc_count
 	preview_tex.texture = AvatarData.get_texture(_selected_avatar)
 
 	var p_style: StyleBoxFlat = StyleBoxFlat.new()
@@ -203,6 +217,9 @@ func _on_avatar_selected(avatar_id: String) -> void:
 		feedback_label.text = "Avatar ditukar kepada %s!" % str(item.get("name", ""))
 		feedback_label.add_theme_color_override("font_color", Color(0.219608, 0.741176, 0.972549, 1.0))
 	_refresh_preview()
+
+func _on_switch_account_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/account_screen.tscn")
 
 func _on_open_trophy_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/trophy_room.tscn")

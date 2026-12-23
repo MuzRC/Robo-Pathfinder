@@ -51,42 +51,56 @@ STATUS KERJA
 - Fasa 1 (Skrin Mula): Berjaya dibina dan diuji pada telefon sebenar (APK v1.0.5).
 - Fasa 1b (Profil, Avatar & Bilik Trophy): Menjana autoload PlayerProfile, 8 avatar SVG, 10 trofi SVG, skrin Profil Pemain, skrin Bilik Trophy, dan kemas kini Skrin Mula.
 - Naik taraf workflow CI/CD kepada Auto-Trigger Gabungan (Pilihan 1): sokongan push ke main, pengesanan tag [full]/[patch], auto-detect fail teras vs skrip/babak/data, perlindungan concurrency & penapis fail dokumentasi/bot.
+- Fasa 1c (Fungsi Switch Akaun):
+  * Naik taraf autoload PlayerProfile kepada simpanan pelbagai akaun tempatan (user://accounts_data.json, maks. 8 akaun) dengan migrasi automatik daripada user://player_profile.json supaya profil lama tidak hilang.
+  * Setiap akaun menyimpan nama, avatar, trofi dibuka, statistik & slot level_progress secara berasingan.
+  * Menambah penulisan fail JSON selamat (.tmp -> rename) bagi mengelakkan fail rosak jika aplikasi ditutup mengejut.
+  * Menjana skrin Akaun Pemain (scenes/account_screen.tscn & scripts/account_screen.gd) lengkap dengan kad akaun aktif, senarai akaun disimpan, modal cipta akaun baharu (nama + pemilih 8 avatar), tukar akaun pantas, dan modal pengesahan padam akaun (akaun terakhir dilindungi).
+  * Mengemas kini Skrin Mula (bar pintasan EDIT PROFIL & TUKAR AKAUN) serta Skrin Profil Pemain (butang TUKAR AKAUN di bahagian bawah dan kaunter bilangan akaun).
 
 [SEDANG DILAKSANAKAN]
-- Push fail robo_pathfinder_auto_workflow.zip ke GitHub melalui Termux untuk mengaktifkan auto-trigger (dan memulakan ujian build APK penuh secara automatik).
+- Push fail robo_pathfinder_fasa1c_switch_akaun.zip ke GitHub melalui Termux. Tanpa tag, workflow akan auto-trigger mod pck_patch (jika APK Fasa 1b sudah terpasang). Jika APK belum pernah dibina semula selepas Fasa 1b, guna tag [full] pada mesej commit.
 
 [DALAM PERANCANGAN]
-- Fasa 2: Logik permainan pathfinding 3D isometrik (grid, tahap dalam levels.json, robot, kamera, UI kawalan arahan), skrin pilih tahap, dan sambungan pencapaian trofi kemajuan secara automatik.
+- Fasa 2: Logik permainan pathfinding 3D isometrik (grid, tahap dalam levels.json, robot, kamera, UI kawalan arahan), skrin pilih tahap, dan sambungan pencapaian trofi serta kemajuan tahap mengikut akaun aktif (level_progress).
 - Fasa 3: Sistem kemas kini manual dalam aplikasi (muat turun latar belakang berterusan walau skrin padam + auto-install APK tanpa freeze + sokongan patch .pck).
 
 ================================================================
 SEMAKAN CIRI KEMAS KINI MANUAL (ARAHAN #8)
 ================================================================
 - Butang "SEMAK KEMAS KINI" dikekalkan pada skrin mula (scenes/main_menu.tscn).
-- Kebenaran Android (internet, access_network_state, request_install_packages, wake_lock) kekal aktif dalam export_presets.cfg (tidak diubah pada pusingan ini).
+- Kebenaran Android (internet, access_network_state, request_install_packages, wake_lock) kekal aktif dalam export_presets.cfg (tidak diubah pada Fasa 1c).
 - Logik muat turun berterusan latar belakang (walau skrin off) & auto-install tanpa freeze masih belum dilaksanakan — dijadualkan pada Fasa 3.
 
 ================================================================
 REKOD STRUKTUR FAIL
 ================================================================
-[DIUBAH — PAKEJ: robo_pathfinder_auto_workflow.zip]
-- .github/workflows/build-apk.yml  (Diubah: tambah trigger push main, paths-ignore, concurrency, langkah 1b pengesanan gabungan tag + auto-detect fail, dan penapisan tag daripada nota release)
-- handoff.txt                      (Dikemas kini: rekod naik taraf workflow auto-trigger Pilihan 1 & struktur fail)
+[DITAMBAH — PAKEJ: robo_pathfinder_fasa1c_switch_akaun.zip]
+- scenes/account_screen.tscn   (Baru: skrin tukar akaun, modal cipta akaun & modal pengesahan padam)
+- scripts/account_screen.gd    (Baru: logik senarai akaun, tukar, cipta & padam akaun)
+
+[DIUBAH — PAKEJ: robo_pathfinder_fasa1c_switch_akaun.zip]
+- scripts/player_profile.gd    (Diubah: enjin multi-akaun user://accounts_data.json, maks. 8 akaun, migrasi automatik user://player_profile.json & penulisan selamat)
+- scenes/main_menu.tscn        (Diubah: tambah QuickAccountRow dengan butang EDIT PROFIL & TUKAR AKAUN)
+- scripts/main_menu.gd         (Diubah: navigasi ke account_screen.tscn & kemas kini bilangan akaun disimpan)
+- scenes/profile_screen.tscn   (Diubah: tambah BottomActions dengan butang TUKAR AKAUN & BILIK TROPHY)
+- scripts/profile_screen.gd    (Diubah: navigasi ke account_screen.tscn, kaunter akaun & segerak profil luar)
+- handoff.txt                  (Dikemas kini: rekod Fasa 1c Switch Akaun & struktur fail)
 
 [FAIL SEDIA ADA — TIDAK DIUBAH]
+- .github/workflows/build-apk.yml
 - project.godot
 - export_presets.cfg
 - version.json
 - icon.svg
 - scripts/avatar_data.gd
 - scripts/trophy_data.gd
-- scripts/player_profile.gd
-- scripts/main_menu.gd
-- scenes/main_menu.tscn
-- scripts/profile_screen.gd
-- scenes/profile_screen.tscn
 - scripts/trophy_room.gd
 - scenes/trophy_room.tscn
+
+[NOTA BUILD]
+- Fasa 1c tidak mengubah project.godot, export_presets.cfg, icon.svg, atau workflow, jadi auto-trigger akan memilih pck_patch.
+- Gunakan tag [full] dalam mesej commit HANYA jika APK yang terpasang di telefon masih v1.0.5 lama (belum ada autoload PlayerProfile daripada Fasa 1b).
 
 ================================================================
 ARAHAN GIT CLONE (RUJUKAN)

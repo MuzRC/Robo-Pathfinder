@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/profile_screen.gd" id="1_script"]
 
@@ -68,6 +68,20 @@ content_margin_left = 28.0
 content_margin_top = 18.0
 content_margin_right = 28.0
 content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_switch"]
+bg_color = Color(0.0862745, 0.156863, 0.266667, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.219608, 0.741176, 0.972549, 0.78)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+content_margin_top = 20.0
+content_margin_bottom = 20.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_trophy"]
 bg_color = Color(0.196078, 0.145098, 0.0588235, 1)
@@ -186,7 +200,7 @@ text = "Avatar: Cyber Bot"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
 theme_override_font_sizes/font_size = 26
-text = "Koleksi Trofi: 0 / 10"
+text = "Trofi: 0/10 • 1 Akaun"
 
 [node name="NameCard" type="PanelContainer" parent="SafeArea/VBox"]
 layout_mode = 2
@@ -259,11 +273,26 @@ theme_override_constants/h_separation = 22
 theme_override_constants/v_separation = 22
 columns = 2
 
-[node name="OpenTrophyButton" type="Button" parent="SafeArea/VBox"]
+[node name="BottomActions" type="HBoxContainer" parent="SafeArea/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SwitchAccountButton" type="Button" parent="SafeArea/VBox/BottomActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.219608, 0.741176, 0.972549, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_switch")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_switch")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_switch")
+text = "TUKAR AKAUN (1)"
+
+[node name="OpenTrophyButton" type="Button" parent="SafeArea/VBox/BottomActions"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_trophy")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_trophy")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_trophy")
-text = "LIHAT BILIK TROPHY"
+text = "BILIK TROPHY"

@@ -7,7 +7,11 @@ const TrophyData = preload("res://scripts/trophy_data.gd")
 @onready var mini_avatar_rect: TextureRect = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/MiniAvatarFrame/MiniAvatarTex
 @onready var mini_avatar_frame: PanelContainer = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/MiniAvatarFrame
 @onready var player_name_label: Label = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/PlayerInfo/PlayerNameLabel
+@onready var edit_hint_label: Label = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/PlayerInfo/EditHintLabel
 @onready var trophy_pill_label: Label = $SafeArea/VBoxContainer/ProfileBar/ProfileMargin/ProfileRow/TrophyPill/TrophyPillLabel
+
+@onready var btn_quick_edit: Button = $SafeArea/VBoxContainer/QuickAccountRow/EditProfileButton
+@onready var btn_switch_account: Button = $SafeArea/VBoxContainer/QuickAccountRow/SwitchAccountButton
 
 @onready var robot_card: PanelContainer = $SafeArea/VBoxContainer/HeroBox/RobotBadge
 @onready var hero_avatar_tex: TextureRect = $SafeArea/VBoxContainer/HeroBox/RobotBadge/HeroAvatarTex
@@ -32,6 +36,8 @@ func _ready() -> void:
 		_hero_base_y = robot_card.position.y
 
 	profile_card.pressed.connect(_on_profile_pressed)
+	btn_quick_edit.pressed.connect(_on_profile_pressed)
+	btn_switch_account.pressed.connect(_on_switch_account_pressed)
 	btn_play.pressed.connect(_on_play_pressed)
 	btn_levels.pressed.connect(_on_levels_pressed)
 	btn_trophy.pressed.connect(_on_trophy_pressed)
@@ -39,8 +45,11 @@ func _ready() -> void:
 	btn_exit.pressed.connect(_on_exit_pressed)
 
 	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
-	if profile_node != null and profile_node.has_signal("profile_changed"):
-		profile_node.connect("profile_changed", _refresh_profile_ui)
+	if profile_node != null:
+		if profile_node.has_signal("profile_changed"):
+			profile_node.connect("profile_changed", _refresh_profile_ui)
+		if profile_node.has_signal("accounts_changed"):
+			profile_node.connect("accounts_changed", _refresh_profile_ui)
 
 	_refresh_profile_ui()
 
@@ -50,14 +59,19 @@ func _refresh_profile_ui() -> void:
 	var p_avatar: String = "cyber_bot"
 	var t_count: int = 0
 	var t_total: int = TrophyData.get_total_count()
+	var acc_count: int = 1
 
 	if profile_node != null:
 		p_name = str(profile_node.get("player_name"))
 		p_avatar = str(profile_node.get("avatar_id"))
 		if profile_node.has_method("get_unlocked_count"):
 			t_count = int(profile_node.call("get_unlocked_count"))
+		if profile_node.has_method("get_account_count"):
+			acc_count = int(profile_node.call("get_account_count"))
 
 	player_name_label.text = p_name
+	edit_hint_label.text = "Akaun aktif • %d disimpan" % acc_count
+	btn_switch_account.text = "TUKAR AKAUN (%d)" % acc_count
 	trophy_pill_label.text = "TROFI %d/%d" % [t_count, t_total]
 
 	var tex: Texture2D = AvatarData.get_texture(p_avatar)
@@ -92,6 +106,9 @@ func _process(delta: float) -> void:
 
 func _on_profile_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/profile_screen.tscn")
+
+func _on_switch_account_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/account_screen.tscn")
 
 func _on_play_pressed() -> void:
 	status_label.text = "Paparan permainan (Fasa 2) sedang dibangunkan."
