@@ -5,6 +5,10 @@ const TILE_GAP: float = 0.06
 const FLOOR_HEIGHT: float = 0.24
 const WALL_HEIGHT: float = 0.88
 const DOOR_BAR_HEIGHT: float = 0.86
+const CAM_FOV_DEG: float = 36.0
+const DEFAULT_CAM_YAW: float = 0.62
+const DEFAULT_CAM_PITCH: float = 0.80
+const CAM_FIT_PADDING: float = 1.12
 
 const DIR_VEC: Array[Vector2i] = [
 	Vector2i(0, -1), # 0 = Utara (-Z)
@@ -46,11 +50,12 @@ var _anim_time: float = 0.0
 var _active_tween: Tween = null
 var _side_tweens: Array[Tween] = []
 
-var _cam_yaw: float = 0.62
-var _cam_pitch: float = 0.78
-var _cam_dist: float = 10.0
-var _default_cam_dist: float = 10.0
-var _cam_target: Vector3 = Vector3(0.0, 0.15, 0.0)
+var _cam_yaw: float = DEFAULT_CAM_YAW
+var _cam_pitch: float = DEFAULT_CAM_PITCH
+var _cam_dist: float = 16.5
+var _default_cam_dist: float = 16.5
+var _cam_target: Vector3 = Vector3(0.0, 0.21, 0.0)
+var _user_moved_cam: bool = false
 
 func _ready() -> void:
 	_setup_environment()
@@ -63,6 +68,10 @@ func _ready() -> void:
 	add_child(_hint_root)
 	_fx_root = Node3D.new()
 	add_child(_fx_root)
+	var vp: Viewport = get_viewport()
+	if vp != null and not vp.size_changed.is_connected(_on_viewport_size_changed):
+		vp.size_changed.connect(_on_viewport_size_changed)
+	_recompute_fit_distance(true)
 	_update_camera()
 
 func _setup_environment() -> void:
@@ -95,10 +104,69 @@ func _setup_environment() -> void:
 
 func _setup_camera() -> void:
 	_camera = Camera3D.new()
-	_camera.fov = 36.0
+	_camera.fov = CAM_FOV_DEG
 	_camera.near = 0.1
-	_camera.far = 80.0
+	_camera.far = 120.0
 	add_child(_camera)
+
+func _on_viewport_size_changed() -> void:
+	_recompute_fit_distance(not _user_moved_cam)
+	_update_camera()
+
+func _get_vp_aspect() -> float:
+	var vp: Viewport = get_viewport()
+	if vp == null:
+		return 0.89
+	var sz: Vector2 = vp.get_visible_rect().size
+	if sz.x <= 1.0 or sz.y <= 1.0:
+		return 0.89
+	return clampf(sz.x / sz.y, 0.35, 3.0)
+
+func _recompute_fit_distance(apply_to_cam: bool) -> void:
+	var hw: float = (float(_grid_w) * TILE_SIZE + 0.56) * 0.5
+	var hh: float = (float(_grid_h) * TILE_SIZE + 0.56) * 0.5
+	var y_min: float = -0.62
+	var y_max: float = maxf(WALL_HEIGHT + 0.14, 1.06) + 0.15
+	var target_y: float = (y_min + y_max) * 0.35
+	_cam_target = Vector3(0.0, target_y, 0.0)
+
+	var aspect: float = _get_vp_aspect()
+	var dir_x: float = sin(DEFAULT_CAM_YAW) * cos(DEFAULT_CAM_PITCH)
+	var dir_y: float = sin(DEFAULT_CAM_PITCH)
+	var dir_z: float = cos(DEFAULT_CAM_YAW) * cos(DEFAULT_CAM_PITCH)
+	var fx: float = -dir_x
+	var fy: float = -dir_y
+	var fz: float = -dir_z
+
+	var rx: float = -fz
+	var rz: float = fx
+	var r_len: float = sqrt(rx * rx + rz * rz)
+	if r_len > 0.0001:
+		rx /= r_len
+		rz /= r_len
+
+	var ux: float = -rz * fy
+	var uy: float = rz * fx - rx * fz
+	var uz: float = rx * fy
+
+	var tan_y: float = tan(deg_to_rad(CAM_FOV_DEG) * 0.5)
+	var tan_x: float = tan_y * aspect
+
+	var needed: float = 9.0
+	for sx: float in [-hw, hw]:
+		for sz: float in [-hh, hh]:
+			for sy: float in [y_min, y_max]:
+				var cy: float = sy - target_y
+				var px: float = sx * rx + sz * rz
+				var py: float = sx * ux + cy * uy + sz * uz
+				var pz: float = sx * fx + cy * fy + sz * fz
+				var dx_req: float = (absf(px) * CAM_FIT_PADDING) / tan_x - pz
+				var dy_req: float = (absf(py) * CAM_FIT_PADDING) / tan_y - pz
+				needed = maxf(needed, maxf(dx_req, dy_req))
+
+	_default_cam_dist = clampf(needed, 9.5, 34.0)
+	if apply_to_cam:
+		_cam_dist = _default_cam_dist
 
 func _process(delta: float) -> void:
 	_anim_time += delta
@@ -180,14 +248,12 @@ func build_level(level_dict: Dictionary, accent_color: Color) -> void:
 	_grid_w = str(rows[0]).length()
 	_start_dir = int(level_dict.get("start_dir", 1))
 
-	var max_dim: float = float(maxi(_grid_w, _grid_h))
-	_default_cam_dist = clampf(max_dim * 1.95 + 1.4, 9.2, 16.5)
-	_cam_yaw = 0.62
-	_cam_pitch = 0.78
-	_cam_dist = _default_cam_dist
+	_cam_yaw = DEFAULT_CAM_YAW
+	_cam_pitch = DEFAULT_CAM_PITCH
+	_user_moved_cam = false
+	_recompute_fit_distance(true)
 	_update_camera()
 
-	# Pedestal island base with subtle cyan rim trim
 	var base_mesh: BoxMesh = BoxMesh.new()
 	base_mesh.size = Vector3(float(_grid_w) * TILE_SIZE + 0.40, 0.36, float(_grid_h) * TILE_SIZE + 0.40)
 	var base_inst: MeshInstance3D = MeshInstance3D.new()
@@ -786,20 +852,25 @@ func animate_victory() -> void:
 	await _active_tween.finished
 
 func orbit_by(delta_yaw: float, delta_pitch: float) -> void:
+	_user_moved_cam = true
 	_cam_yaw += delta_yaw
 	_cam_pitch = clampf(_cam_pitch + delta_pitch, 0.42, 1.32)
 	_update_camera()
 
 func zoom_by(delta_dist: float) -> void:
-	_cam_dist = clampf(_cam_dist + delta_dist, 6.0, 19.0)
+	_user_moved_cam = true
+	var min_d: float = maxf(6.0, _default_cam_dist * 0.48)
+	var max_d: float = maxf(28.0, _default_cam_dist * 1.45)
+	_cam_dist = clampf(_cam_dist + delta_dist, min_d, max_d)
 	_update_camera()
 
 func reset_camera() -> void:
 	if not is_inside_tree():
 		return
-	_cam_yaw = 0.62
-	_cam_pitch = 0.78
-	_cam_dist = _default_cam_dist
+	_user_moved_cam = false
+	_cam_yaw = DEFAULT_CAM_YAW
+	_cam_pitch = DEFAULT_CAM_PITCH
+	_recompute_fit_distance(true)
 	_update_camera()
 
 func _update_camera() -> void:

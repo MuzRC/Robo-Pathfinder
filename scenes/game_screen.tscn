@@ -9,14 +9,14 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.278431, 0.333333, 0.411765, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 18.0
-content_margin_top = 12.0
-content_margin_right = 18.0
-content_margin_bottom = 12.0
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 14.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_board_frame"]
 bg_color = Color(0.0431373, 0.0666667, 0.12549, 1)
@@ -31,47 +31,47 @@ corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hint"]
-bg_color = Color(0.188235, 0.137255, 0.0509804, 0.92)
+bg_color = Color(0.188235, 0.137255, 0.0509804, 0.94)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.984314, 0.74902, 0.141176, 0.85)
+border_color = Color(0.984314, 0.74902, 0.141176, 0.88)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_pill"]
-bg_color = Color(0.0705882, 0.105882, 0.180392, 0.88)
+bg_color = Color(0.0705882, 0.105882, 0.180392, 0.90)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.984314, 0.74902, 0.141176, 0.72)
+border_color = Color(0.984314, 0.74902, 0.141176, 0.78)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tip_box"]
-bg_color = Color(0.0588235, 0.0901961, 0.164706, 0.86)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
+bg_color = Color(0.0588235, 0.0901961, 0.164706, 0.88)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 14.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_queue_card"]
 bg_color = Color(0.0941176, 0.133333, 0.211765, 1)
@@ -96,8 +96,10 @@ corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
-content_margin_top = 22.0
-content_margin_bottom = 22.0
+content_margin_left = 8.0
+content_margin_top = 24.0
+content_margin_right = 8.0
+content_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmd_fwd"]
 bg_color = Color(0.054902, 0.352941, 0.545098, 1)
@@ -110,8 +112,10 @@ corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
-content_margin_top = 22.0
-content_margin_bottom = 22.0
+content_margin_left = 8.0
+content_margin_top = 24.0
+content_margin_right = 8.0
+content_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmd_right"]
 bg_color = Color(0.329412, 0.172549, 0.0627451, 1)
@@ -124,8 +128,10 @@ corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
-content_margin_top = 22.0
-content_margin_bottom = 22.0
+content_margin_left = 8.0
+content_margin_top = 24.0
+content_margin_right = 8.0
+content_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmd_func"]
 bg_color = Color(0.215686, 0.156863, 0.360784, 1)
@@ -138,8 +144,10 @@ corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
-content_margin_top = 22.0
-content_margin_bottom = 22.0
+content_margin_left = 8.0
+content_margin_top = 24.0
+content_margin_right = 8.0
+content_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_run"]
 bg_color = Color(0.0627451, 0.72549, 0.505882, 1)
@@ -147,8 +155,8 @@ corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
-content_margin_top = 18.0
-content_margin_bottom = 18.0
+content_margin_top = 22.0
+content_margin_bottom = 22.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_win_card"]
 bg_color = Color(0.0980392, 0.141176, 0.223529, 1)
@@ -168,8 +176,8 @@ corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
-content_margin_top = 18.0
-content_margin_bottom = 18.0
+content_margin_top = 20.0
+content_margin_bottom = 20.0
 
 [node name="GameScreen" type="Control"]
 layout_mode = 3
@@ -196,71 +204,73 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 56
-theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 38
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 34
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
-[node name="TopBar" type="HBoxContainer" parent="SafeArea/VBox"]
+[node name="TopBarRow" type="HBoxContainer" parent="SafeArea/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
-[node name="BackButton" type="Button" parent="SafeArea/VBox/TopBar"]
+[node name="BackButton" type="Button" parent="SafeArea/VBox/TopBarRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.909804, 0.941176, 0.980392, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
 text = "← TAHAP"
 
-[node name="LevelInfo" type="VBoxContainer" parent="SafeArea/VBox/TopBar"]
+[node name="TopSpacer" type="Control" parent="SafeArea/VBox/TopBarRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 2
 
-[node name="LevelTitleLabel" type="Label" parent="SafeArea/VBox/TopBar/LevelInfo"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
-theme_override_font_sizes/font_size = 28
-text = "TAHAP 1/25 • Langkah Pertama"
-text_overrun_behavior = 3
-
-[node name="LevelSubLabel" type="Label" parent="SafeArea/VBox/TopBar/LevelInfo"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
-theme_override_font_sizes/font_size = 20
-text = "Zon 1 • Seret papan untuk pusing kamera"
-text_overrun_behavior = 3
-
-[node name="MuteButton" type="Button" parent="SafeArea/VBox/TopBar"]
+[node name="MuteButton" type="Button" parent="SafeArea/VBox/TopBarRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.886275, 0.909804, 0.941176, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
 text = "BUNYI"
 
-[node name="CamResetButton" type="Button" parent="SafeArea/VBox/TopBar"]
+[node name="CamResetButton" type="Button" parent="SafeArea/VBox/TopBarRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.219608, 0.741176, 0.972549, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
 text = "KAMERA"
 
+[node name="LevelInfo" type="VBoxContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LevelTitleLabel" type="Label" parent="SafeArea/VBox/LevelInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 38
+text = "TAHAP 1/25 • Langkah Pertama"
+text_overrun_behavior = 3
+
+[node name="LevelSubLabel" type="Label" parent="SafeArea/VBox/LevelInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.580392, 0.639216, 0.721569, 1)
+theme_override_font_sizes/font_size = 26
+text = "Zon 1 • Seret papan untuk pusing kamera"
+text_overrun_behavior = 3
+
 [node name="BoardFrame" type="PanelContainer" parent="SafeArea/VBox"]
 clip_children = 2
 layout_mode = 2
 size_flags_vertical = 3
-size_flags_stretch_ratio = 2.0
+size_flags_stretch_ratio = 1.65
 theme_override_styles/panel = SubResource("StyleBoxFlat_board_frame")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="SafeArea/VBox/BoardFrame"]
@@ -270,7 +280,7 @@ stretch = true
 [node name="SubViewport" type="SubViewport" parent="SafeArea/VBox/BoardFrame/SubViewportContainer"]
 own_world_3d = true
 handle_input_locally = false
-size = Vector2i(1000, 820)
+size = Vector2i(1024, 1020)
 render_target_update_mode = 4
 
 [node name="HudMargin" type="MarginContainer" parent="SafeArea/VBox/BoardFrame"]
@@ -286,7 +296,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_hint")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hint")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hint")
@@ -302,7 +312,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hud_pill")
 [node name="HudLabel" type="Label" parent="SafeArea/VBox/BoardFrame/HudMargin/HudPill"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 34
 text = "★ 0/3"
 
 [node name="TipOverlay" type="PanelContainer" parent="SafeArea/VBox/BoardFrame/HudMargin"]
@@ -314,14 +324,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_tip_box")
 
 [node name="TipLabel" type="Label" parent="SafeArea/VBox/BoardFrame/HudMargin/TipOverlay"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.88, 0.92, 0.97, 1)
+theme_override_font_sizes/font_size = 28
 text = "Tip tahap akan dipaparkan di sini."
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="QueueCard" type="PanelContainer" parent="SafeArea/VBox"]
-custom_minimum_size = Vector2(0, 290)
+custom_minimum_size = Vector2(0, 320)
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.85
@@ -330,13 +340,13 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_queue_card")
 [node name="QueueMargin" type="MarginContainer" parent="SafeArea/VBox/QueueCard"]
 layout_mode = 2
 theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_bottom = 18
 
 [node name="QueueVBox" type="VBoxContainer" parent="SafeArea/VBox/QueueCard/QueueMargin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
 [node name="HeaderRow" type="HBoxContainer" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox"]
 layout_mode = 2
@@ -345,13 +355,13 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.909804, 0.941176, 0.980392, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 30
 text = "BARISAN MAIN (0/10)"
 
 [node name="ParBadgeLabel" type="Label" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox/HeaderRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.203922, 0.827451, 0.6, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 28
 text = "Guna: 0 | Par ≤4"
 
 [node name="TabRow" type="HBoxContainer" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox"]
@@ -362,14 +372,14 @@ theme_override_constants/separation = 14
 [node name="TabMainButton" type="Button" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox/TabRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 text = "MAIN (0/20)"
 
 [node name="TabFuncButton" type="Button" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox/TabRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 text = "P1 (0/6)"
 
@@ -381,13 +391,13 @@ horizontal_scroll_mode = 0
 [node name="QueueFlow" type="HFlowContainer" parent="SafeArea/VBox/QueueCard/QueueMargin/QueueVBox/QueueScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
 
 [node name="StatusLabel" type="Label" parent="SafeArea/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.219608, 0.741176, 0.972549, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 30
 text = "Susun arahan anda, kemudian tekan MULA!"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -400,7 +410,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 1, 0.98, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxFlat_cmd_left")
 theme_override_styles/hover = SubResource("StyleBoxFlat_cmd_left")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_cmd_left")
@@ -410,7 +420,7 @@ text = "↺ KIRI"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxFlat_cmd_fwd")
 theme_override_styles/hover = SubResource("StyleBoxFlat_cmd_fwd")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_cmd_fwd")
@@ -420,7 +430,7 @@ text = "↑ MAJU"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.96, 0.92, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxFlat_cmd_right")
 theme_override_styles/hover = SubResource("StyleBoxFlat_cmd_right")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_cmd_right")
@@ -431,7 +441,7 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.97, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 theme_override_styles/normal = SubResource("StyleBoxFlat_cmd_func")
 theme_override_styles/hover = SubResource("StyleBoxFlat_cmd_func")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_cmd_func")
@@ -445,7 +455,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.909804, 0.941176, 0.980392, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 29
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
@@ -455,17 +465,17 @@ text = "PADAM"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.984314, 0.443137, 0.521569, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 29
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
 text = "KOSONG"
 
 [node name="SpeedButton" type="Button" parent="SafeArea/VBox/ActionRow"]
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(118, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
@@ -474,9 +484,9 @@ text = "1×"
 [node name="RunButton" type="Button" parent="SafeArea/VBox/ActionRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.6
+size_flags_stretch_ratio = 1.5
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_run")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_run")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_run")
@@ -499,10 +509,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -430.0
-offset_top = -350.0
-offset_right = 430.0
-offset_bottom = 350.0
+offset_left = -460.0
+offset_top = -390.0
+offset_right = 460.0
+offset_bottom = 390.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_win_card")
@@ -522,21 +532,21 @@ theme_override_constants/separation = 22
 [node name="WinTitleLabel" type="Label" parent="WinOverlay/WinCard/WinMargin/WinVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 48
 text = "TAHAP 1 SELESAI!"
 horizontal_alignment = 1
 
 [node name="WinStarsLabel" type="Label" parent="WinOverlay/WinCard/WinMargin/WinVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
-theme_override_font_sizes/font_size = 76
+theme_override_font_sizes/font_size = 84
 text = "★ ★ ★"
 horizontal_alignment = 1
 
 [node name="WinDetailLabel" type="Label" parent="WinOverlay/WinCard/WinMargin/WinVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.89, 0.95, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "• Sampai ke portal sasaran ✓"
 autowrap_mode = 2
 
@@ -544,7 +554,7 @@ autowrap_mode = 2
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.203922, 0.827451, 0.6, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 text = "Trofi Baharu!"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -557,7 +567,7 @@ theme_override_constants/separation = 18
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.909804, 0.941176, 0.980392, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_small")
@@ -568,7 +578,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.4
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary")

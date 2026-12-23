@@ -15,11 +15,11 @@ const DIR_VEC: Array[Vector2i] = [
 
 const MAX_EXPANDED_STEPS: int = 120
 
-@onready var back_btn: Button = $SafeArea/VBox/TopBar/BackButton
-@onready var level_title_lbl: Label = $SafeArea/VBox/TopBar/LevelInfo/LevelTitleLabel
-@onready var level_sub_lbl: Label = $SafeArea/VBox/TopBar/LevelInfo/LevelSubLabel
-@onready var mute_btn: Button = $SafeArea/VBox/TopBar/MuteButton
-@onready var cam_reset_btn: Button = $SafeArea/VBox/TopBar/CamResetButton
+@onready var back_btn: Button = $SafeArea/VBox/TopBarRow/BackButton
+@onready var mute_btn: Button = $SafeArea/VBox/TopBarRow/MuteButton
+@onready var cam_reset_btn: Button = $SafeArea/VBox/TopBarRow/CamResetButton
+@onready var level_title_lbl: Label = $SafeArea/VBox/LevelInfo/LevelTitleLabel
+@onready var level_sub_lbl: Label = $SafeArea/VBox/LevelInfo/LevelSubLabel
 
 @onready var vp_container: SubViewportContainer = $SafeArea/VBox/BoardFrame/SubViewportContainer
 @onready var sub_vp: SubViewport = $SafeArea/VBox/BoardFrame/SubViewportContainer/SubViewport
@@ -230,6 +230,12 @@ func _load_level(level_id: int) -> void:
 
 	tab_row.visible = _allow_func
 	cmd_func_btn.visible = _allow_func
+	var cmd_font_sz: int = 31 if _allow_func else 36
+	cmd_left_btn.add_theme_font_size_override("font_size", cmd_font_sz)
+	cmd_fwd_btn.add_theme_font_size_override("font_size", cmd_font_sz)
+	cmd_right_btn.add_theme_font_size_override("font_size", cmd_font_sz)
+	cmd_func_btn.add_theme_font_size_override("font_size", cmd_font_sz)
+
 	hint_btn.visible = (_hint_path != "")
 	hint_btn.text = "? TIP"
 	star_hud_label.text = "★ 0/%d" % _stars_orig.size()
@@ -255,7 +261,6 @@ func _on_hint_pressed() -> void:
 	hint_btn.text = "TUTUP TIP"
 	_sfx.call("play_sfx", "hint")
 
-	# Walk first 6 commands of BFS hint_path to highlight upcoming path tiles in 3D
 	var preview_tiles: Array[Vector2i] = []
 	var seen_tiles: Dictionary = {}
 	var sim_pos: Vector2i = _start_pos
@@ -309,7 +314,7 @@ func _on_viewport_gui_input(event: InputEvent) -> void:
 			var p1: Vector2 = _touches[keys[1]] as Vector2
 			var dist: float = p0.distance_to(p1)
 			if _last_pinch_dist > 0.0:
-				var delta_d: float = (_last_pinch_dist - dist) * 0.025
+				var delta_d: float = (_last_pinch_dist - dist) * 0.032
 				_board.call("zoom_by", delta_d)
 			_last_pinch_dist = dist
 		else:
@@ -317,9 +322,9 @@ func _on_viewport_gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			_board.call("zoom_by", -0.8)
+			_board.call("zoom_by", -0.9)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			_board.call("zoom_by", 0.8)
+			_board.call("zoom_by", 0.9)
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
 			_mouse_dragging = mb.pressed
 	elif event is InputEventMouseMotion and _mouse_dragging and _touches.is_empty():
@@ -345,6 +350,8 @@ func _update_tab_styles() -> void:
 func _style_tab_btn(btn: Button, active: bool, active_col: Color) -> void:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.set_corner_radius_all(14)
+	sb.content_margin_top = 12.0
+	sb.content_margin_bottom = 12.0
 	if active:
 		sb.bg_color = active_col
 		sb.set_border_width_all(0)
@@ -463,8 +470,10 @@ func _refresh_queue_ui() -> void:
 	if target_list.is_empty():
 		var empty_lbl: Label = Label.new()
 		empty_lbl.text = "Tekan butang arahan di bawah untuk menambah langkah..." if not is_func_view else "Tambah langkah berulang dalam P1, kemudian panggil P1 di MAIN!"
-		empty_lbl.add_theme_font_size_override("font_size", 22)
-		empty_lbl.add_theme_color_override("font_color", Color(0.47, 0.54, 0.64, 1.0))
+		empty_lbl.custom_minimum_size = Vector2(880.0, 0.0)
+		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_lbl.add_theme_font_size_override("font_size", 28)
+		empty_lbl.add_theme_color_override("font_color", Color(0.54, 0.62, 0.72, 1.0))
 		queue_flow.add_child(empty_lbl)
 		return
 
@@ -473,15 +482,15 @@ func _refresh_queue_ui() -> void:
 		var active_here: bool = (_active_func_idx == i) if is_func_view else (_active_main_idx == i)
 		var chip: Button = Button.new()
 		chip.text = _cmd_label(cmd)
-		chip.custom_minimum_size = Vector2(96, 62)
+		chip.custom_minimum_size = Vector2(142.0, 76.0)
 		chip.pressed.connect(_on_remove_at.bind(is_func_view, i))
 
 		var sb: StyleBoxFlat = StyleBoxFlat.new()
-		sb.set_corner_radius_all(12)
-		sb.content_margin_left = 12.0
-		sb.content_margin_right = 12.0
-		sb.content_margin_top = 6.0
-		sb.content_margin_bottom = 6.0
+		sb.set_corner_radius_all(14)
+		sb.content_margin_left = 16.0
+		sb.content_margin_right = 16.0
+		sb.content_margin_top = 10.0
+		sb.content_margin_bottom = 10.0
 		var base_col: Color = _cmd_color(cmd)
 		if active_here:
 			sb.bg_color = Color(0.984, 0.749, 0.141, 1.0)
@@ -489,7 +498,7 @@ func _refresh_queue_ui() -> void:
 			sb.set_border_width_all(3)
 			chip.add_theme_color_override("font_color", Color(0.05, 0.08, 0.14, 1.0))
 		else:
-			sb.bg_color = base_col.darkened(0.68)
+			sb.bg_color = base_col.darkened(0.66)
 			sb.border_color = base_col
 			sb.set_border_width_all(2)
 			chip.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0, 1.0))
@@ -497,7 +506,7 @@ func _refresh_queue_ui() -> void:
 		chip.add_theme_stylebox_override("normal", sb)
 		chip.add_theme_stylebox_override("hover", sb)
 		chip.add_theme_stylebox_override("pressed", sb)
-		chip.add_theme_font_size_override("font_size", 24)
+		chip.add_theme_font_size_override("font_size", 32)
 		queue_flow.add_child(chip)
 
 func _cmd_label(cmd: String) -> String:
@@ -539,8 +548,8 @@ func _update_controls_state() -> void:
 
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.set_corner_radius_all(18)
-	sb.content_margin_top = 18.0
-	sb.content_margin_bottom = 18.0
+	sb.content_margin_top = 22.0
+	sb.content_margin_bottom = 22.0
 	sb.bg_color = Color(0.882, 0.114, 0.282, 1.0) if _is_running else Color(0.063, 0.725, 0.506, 1.0)
 	run_btn.add_theme_stylebox_override("normal", sb)
 	run_btn.add_theme_stylebox_override("hover", sb)
@@ -671,7 +680,6 @@ func _run_program() -> void:
 					_handle_fail("Pintu %s berkunci! Pijak suis %s dahulu." % [col_bm, col_bm])
 					return
 
-			# Leaving a crumble tile causes it to collapse behind the robot
 			var prev_pos: Vector2i = pos
 			if _crumble_tiles.has(prev_pos) and not broken_tiles.has(prev_pos):
 				broken_tiles[prev_pos] = true
@@ -687,7 +695,6 @@ func _run_program() -> void:
 			_board.call("add_trail_at", pos)
 			_check_tile_events(pos, collected_stars, opened_colors, total_stars)
 
-			# Single-hop bidirectional teleport on arrival (no bounce-back)
 			if _teleporters_map.has(pos):
 				var tp_info: Dictionary = _teleporters_map[pos] as Dictionary
 				var dest: Vector2i = tp_info["dest"] as Vector2i
