@@ -1,64 +1,68 @@
-============================================================
-PROJEK: Robo-Pathfinder (Godot 4 - Android APK)
-REPOSITORI: https://github.com/MuzRC/Robo-Pathfinder.git
-STATUS GITHUB SECRETS:
-- GEMINI_API_KEY (Sudah ditetapkan)
-- KEY_ALIAS (Sudah ditetapkan)
-- KEY_PASSWORD (Sudah ditetapkan)
-- KEYSTORE_BASE64 (Sudah ditetapkan)
-- STORE_PASSWORD (Sudah ditetapkan)
-============================================================
+================================================================
+HANDOFF PROJEK: ROBO PATHFINDER (GODOT 4.6)
+Repositori: https://github.com/MuzRC/Robo-Pathfinder.git
+Tarikh Kemas Kini: 2026-12-23
+================================================================
 
-ARAHAN TETAP PROJEK (DILARANG DIPADAM):
-"
+[ARAHAN TETAP PROJEK — DILARANG DIPADAM]
 1. Jana kod penuh untuk fail yang perlu diperbaiki dan simpan ke dalam folder zip sekali dengan laluan fail.
-
 2. Hanya bagi link download zip dalam chat dan jangan tunjuk kod. Fail handoff teks juga perlu dikemaskini setiap kali fail zip dijana.
-
 3. Jangan jana kod tanpa arahan.
-
 4. Bagi arahan termux git pull, rebase dan git push supaya tiada error masa push fail melalui termux.
-
 5. Sentiasa semak fail yang diperlukan dan minta pengguna bagi fail jika tiada dengan memberikan arahan termux salin fail ke folder download telefon. Gunakan folder berasingan di dalam folder download contohnya /semakan1/
-
 6. Jika kerja jana fail terlalu panjang sentiasa guna cara jana berfasa dan maklumkan kepada pengguna, semasa kerja berfasa jangan jana fail dari fasa sebelumnya kecuali jika ada fail perlu diubah.
-
 7. Sentiasa rekod senarai kerja yang sdh dilaksanakan, yang sedang dilaksanakan dan yang dalam perancangan untuk dilaksanakan.
-
 8. Semak jika app aq ada butang update manual dalam app yang download update terus menerus walau skrin off dan auto install update selepas download dan elakkan install freeze.
-
 9. Rekod struktur file yang dijana, diubah, diapadam atau ditambah.
 
 Arahan ini dilarang dipadam.
-"
 
-============================================================
-REKOD KERJA
-============================================================
+================================================================
+MAKLUMAT REPOSITORI & SECRETS
+================================================================
+- GitHub Repo: MuzRC/Robo-Pathfinder
+- Branch Utama: main
+- Enjin: Godot 4.6 (dinamik)
+- Mod Build Aktif: full_apk, pck_patch (windows_exe dibuang)
+- VERSION_OFFSET: 0 (mula v1.0.x)
+- GitHub Secrets Disahkan:
+  * GEMINI_API_KEY
+  * KEY_ALIAS
+  * KEY_PASSWORD
+  * KEYSTORE_BASE64
+  * STORE_PASSWORD
 
+================================================================
+STATUS KERJA
+================================================================
 [SUDAH DILAKSANAKAN]
-- Membuat repositori GitHub: MuzRC/Robo-Pathfinder.
-- Menetapkan kesemua GitHub Actions Secrets (GEMINI_API_KEY, KEY_ALIAS, KEY_PASSWORD, KEYSTORE_BASE64, STORE_PASSWORD).
-- Menjana prototaip rujukan awal dalam HTML5 (2D & 3D Three.js).
-- Menjana fail handoff.txt awal beserta arahan tetap projek.
+- Menjana prototaip web HTML5 (2D & 3D isometrik Three.js) untuk rujukan reka bentuk.
+- Menetapkan hala tuju projek ke Godot 4.
+- Menyediakan fail handoff.txt awal beserta arahan tetap projek.
+- Menjana workflow CI/CD GitHub Actions (.github/workflows/build-apk.yml) khusus untuk Robo Pathfinder tanpa windows_exe, dengan VERSION_OFFSET=0.
 
 [SEDANG DILAKSANAKAN]
-- Penyediaan repositori tempatan melalui Termux (git clone) sebelum mula membina struktur projek Godot 4.
+- Integrasi fail .github/workflows/build-apk.yml dan handoff.txt ke dalam repositori melalui Termux.
 
 [DALAM PERANCANGAN]
-- Fasa 1: Penyediaan struktur projek Godot 4 (project.godot, export_presets.cfg) dan fail workflow GitHub Actions untuk kompilasi APK automatik.
-- Fasa 2: Pembangunan adegan utama 3D isometrik (papan grid, kamera, pencahayaan, robot low-poly, halangan, bintang & pad sasaran).
-- Fasa 3: Sistem barisan arahan (Maju, Pusing Kiri, Pusing Kanan, Padam, Kosongkan, Mula, Cuba Lagi) dan data 5 tahap progresif.
-- Fasa 4: Ciri butang kemas kini manual dalam aplikasi (muat turun berterusan walaupun skrin off, auto install selepas muat turun, elak install freeze).
+- Fasa 1: Fail teras Godot (project.godot, export_presets.cfg, version.json).
+- Fasa 2: Logik permainan pathfinding 3D isometrik (grid, tahap, robot, kamera, UI kawalan arahan).
+- Fasa 3: Butang semakan kemas kini manual dalam aplikasi (muat turun latar belakang berterusan walau skrin padam + auto-install tanpa freeze).
 
-============================================================
+================================================================
 REKOD STRUKTUR FAIL
-============================================================
-[DIJANA / DITAMBAH]
-- handoff.txt (Fail rekod projek dan arahan tetap)
+================================================================
+[DITAMBAH / DIJANA — PAKEJ: robo_pathfinder_workflow.zip]
+- .github/workflows/build-apk.yml  (Baru: workflow CI/CD full_apk & pck_patch, VERSION_OFFSET=0)
+- handoff.txt                      (Dikemas kini: rekod status & struktur fail)
 
-[DIUBAH]
-- Tiada
+[DIBUANG / DIABAIKAN DARI TEMPLAT RUJUKAN]
+- Fungsi windows_exe & windows_version_override telah dibuang.
 
-[DIPADAM]
-- Tiada
+================================================================
+ARAHAN GIT CLONE (RUJUKAN)
+================================================================
+cd ~
+pkg update -y && pkg install -y git
+git clone https://github.com/MuzRC/Robo-Pathfinder.git
+cd Robo-Pathfinder
