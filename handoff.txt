@@ -23,8 +23,8 @@ MAKLUMAT REPOSITORI & SECRETS
 - GitHub Repo: MuzRC/Robo-Pathfinder
 - Branch Utama: main
 - Enjin: Godot 4.6 (dinamik)
-- Versi APK Terkini Diuji di Telefon: v1.0.5 (sebelum Fasa 1b/1c/2/3a/3b)
-- Mod Build Aktif: full_apk (Gradle build + plugin natif RoboUpdater), pck_patch (windows_exe dibuang)
+- Versi APK Terkini Diuji di Telefon: v1.0.5 (sebelum Fasa 1b/1c/2/3a/3b/4a/4b1/4b2)
+- Mod Build Aktif: full_apk (Gradle build + plugin natif RoboUpdater + ikon PNG adaptif + SHA-256), pck_patch (windows_exe dibuang)
 - Auto-Trigger Push: AKTIF (Pilihan 1 — Gabungan tag & auto-detect fail)
   * Tag [full] / [full_apk] -> full_apk
   * Tag [patch] / [pck] / [pck_patch] -> pck_patch
@@ -54,61 +54,61 @@ STATUS KERJA
 - Fasa 1c (Fungsi Switch Akaun): Multi-akaun tempatan (user://accounts_data.json, maks. 8 akaun), skrin Akaun Pemain (cipta/tukar/padam), bar pintasan Edit Profil & Tukar Akaun.
 - Fasa 2 (Permainan Pathfinding 3D Isometrik & 15 Tahap): data/levels.json (15 tahap disahkan BFS merentas 3 zon), level_repository.gd, sound_fx.gd, game_board_3d.gd, level_select.tscn/.gd, game_screen.tscn/.gd, integrasi level_progress & trofi dalam player_profile.gd, include_filter="*.json" dalam export_presets.cfg.
 - Fasa 3a (Updater Asas, Semakan version.json & Patch .pck): Autoload UpdateManager, modal update_dialog.tscn/.gd, semakan version.json berulir (threaded), muat turun/pengesahan GDPC patch .pck, pengawal boot-loop & pendaftaran autoload di project.godot serta sambungan butang di main_menu.gd.
-- Fasa 3b (Plugin Natif Android RoboUpdater — Muat Turun Latar Belakang & Auto-Install Tanpa Freeze):
-  * Membina 4 kelas Java tulen (tanpa risiko konflik Kotlin Gradle): RoboUpdaterPlugin (Godot Plugin v2), ApkDownloadService (Foreground Service dataSync + PARTIAL_WAKE_LOCK + WifiLock + sokongan resume Range + redirect HTTPS terhad domain GitHub + notifikasi kemajuan/batal/siap), UpdaterBridge (pengesahan APK PK header & saiz, pembersihan APK lama, debounce anti-freeze 2.5s & delay UI 350ms sebelum Intent ACTION_VIEW), dan UpdaterFileProvider (subkelas FileProvider dengan authority unik).
-  * Membina res/xml/robo_updater_file_paths.xml untuk akses selamat content:// pada storan APK.
-  * Membina skrip CI ci/patch_android_build.py yang idempoten untuk mengesan struktur android/build, menyalin fail Java/XML, dan menyuntik kebenaran serta meta-data/service/provider ke AndroidManifest.xml secara automatik.
-  * Mengemas kini export_presets.cfg kepada gradle_build/use_gradle_build=true (min_sdk="24", export_format=0).
-  * Mengemas kini .github/workflows/build-apk.yml: tambah pengesanan native_android/ & ci/ sebagai full_apk, cache Gradle (actions/cache@v4), eksport GODOT_TEMPLATE_VER, dan langkah 4b menyahmampat android_source.zip + menjalankan ci/patch_android_build.py.
-  * Mengemas kini scripts/update_manager.gd (membaca versionName/versionCode sebenar dari PackageManager, menyambung event masa nyata RoboUpdater, mengendalikan status permission_needed / installing / ready_background / cancelled / error, & auto-cleanup patch/APK lapuk).
-  * Mengemas kini scripts/update_dialog.gd (bar kemajuan APK latar belakang, butang BENARKAN PASANG jika kebenaran sumber tidak diketahui belum aktif, & butang PASANG SEKARANG sebagai sandaran).
+- Fasa 3b (Plugin Natif Android RoboUpdater — Muat Turun Latar Belakang & Auto-Install Tanpa Freeze): 4 kelas Java tulen, robo_updater_file_paths.xml, ci/patch_android_build.py, gradle_build/use_gradle_build=true, langkah 4b + Gradle cache di build-apk.yml, integrasi penuh update_manager.gd & update_dialog.gd.
+- Fasa 4a (Ikon Pelancar PNG Penuh & Adaptive Icon): assets/icons/icon_192.png, icon_adaptive_bg_432.png, icon_adaptive_fg_432.png & sambungan launcher_icons/ di export_presets.cfg.
+- Fasa 4b1 (Keselamatan Integriti SHA-256 — CI Workflow & Updater): pengiraan apkSha256/pckSha256 di build-apk.yml, perbandingan masa malar MessageDigest.isEqual + verifyPendingApkAndLaunchAsync di Java, semakan FileAccess.get_sha256 di update_manager.gd & label SHA-256 ✓ di update_dialog.gd.
+- Fasa 4b2 (Skrin Tetapan, Kawalan Audio, Padam Cache & Reset Kemajuan + Kemasan Skrin Mula):
+  * Menjana scenes/settings_screen.tscn & scripts/settings_screen.gd (mod gelap dengan ScrollContainer mesra saiz skrin telefon): kawalan audio aktif/senyap + uji bunyi, info versi/kod binaan/mod updater/kebenaran pasang APK/status SHA-256, butang Semak Kemas Kini & Kebenaran Pasang, pengurusan cache patch .pck & APK lama, serta reset kemajuan tahap akaun aktif lengkap dengan modal pengesahan ResetOverlay.
+  * Mengemas kini scripts/player_profile.gd: tambah API reset_active_level_progress() yang mengosongkan level_progress, current_streak, statistik kemajuan & trofi kemajuan akaun aktif sahaja tanpa menjejaskan nama, avatar, trofi profil, atau akaun lain.
+  * Mengemas kini scripts/update_manager.gd: tambah can_request_package_installs(), get_cache_info() & clear_update_cache() untuk pengurusan cache selamat (dilarang padam semasa muat turun aktif).
+  * Mengemas kini scenes/main_menu.tscn & scripts/main_menu.gd: susun semula baris bawah kepada UtilityRow 2 lajur (KEMAS KINI + TETAPAN) supaya lebih padat untuk paparan telefon realme 9i, kurangkan sedikit saiz HeroBox/Title untuk ruang menegak lebih seimbang, dan bersihkan disconnect signal dalam _exit_tree().
 
 [SEDANG DILAKSANAKAN]
-- Ekstrak & push Fasa 3a + Fasa 3b sekali jalan ke GitHub melalui Termux untuk membina APK penuh pertama yang lengkap dengan plugin natif RoboUpdater.
+- Push fail robo_pathfinder_fasa4b2_settings.zip ke GitHub melalui Termux. Jika Fasa 3a/3b/4a/4b1 sudah berada di main, perubahan .gd/.tscn sahaja akan mencetuskan auto-trigger mod pck_patch (guna tag [full] jika belum bina APK Fasa 4b1).
 
 [DALAM PERANCANGAN]
-- Ujian lapangan APK penuh Fasa 3a + 3b di telefon realme 9i (semak muat turun dengan skrin off, kebenaran "Pasang aplikasi tidak diketahui", auto-install tanpa freeze, dan ujian kemas kini patch .pck).
-- Penambahbaikan lanjutan (pilihan masa depan): tambah tahap baharu (16-25) melalui patch .pck, semakan integriti SHA-256 pada APK/patch, atau ikon pelancar PNG penuh.
+- Ujian lapangan penuh pada telefon realme 9i (semak kompilasi Gradle/Java, ikon adaptif, muat turun APK latar belakang dengan skrin off, auto-install tanpa freeze, SHA-256, skrin Tetapan, reset kemajuan, dan kemas kini patch .pck).
+- Fasa 5 (Pilihan — Kandungan & Visual Lanjutan): Tambah Tahap 16-25 (Zon 4) melalui patch .pck, mekanik baharu (jubin runtuh / teleporter / blok Loop), atau naik taraf visual 3D.
 
 ================================================================
 SEMAKAN CIRI KEMAS KINI MANUAL (ARAHAN #8)
 ================================================================
-- Butang "SEMAK KEMAS KINI": AKTIF di scenes/main_menu.tscn -> membuka modal scenes/update_dialog.tscn.
-- Muat turun berterusan walau skrin off: AKTIF melalui ApkDownloadService (Foreground Service foregroundServiceType="dataSync" + PARTIAL_WAKE_LOCK + WifiLock + sokongan HTTP Range resume + notifikasi kemajuan dengan butang Batal).
-- Auto-install selepas muat turun: AKTIF melalui UpdaterFileProvider (content:// URI) + Intent ACTION_VIEW + semakan canRequestPackageInstalls(). Jika skrin off/app di latar belakang semasa muat turun siap, notifikasi berkeutamaan tinggi dipaparkan dan pemasangan dilancarkan automatik sejurus pengguna membuka semula aplikasi (onMainResume).
-- Pencegahan install freeze: Muat turun & pengesahan APK berjalan di thread latar belakang; pelancaran pemasang dijalankan di MainLooper selepas lengah 350ms tanpa memanggil System.exit/finish(); debounce 2.5s menghalang dua tetingkap pemasang serentak.
-- Kebenaran AndroidManifest.xml (disuntik oleh ci/patch_android_build.py): INTERNET, ACCESS_NETWORK_STATE, REQUEST_INSTALL_PACKAGES, WAKE_LOCK, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, POST_NOTIFICATIONS.
+- Butang "KEMAS KINI" (dahulu "SEMAK KEMAS KINI"): AKTIF di scenes/main_menu.tscn (UtilityRow/UpdateButton) DAN di scenes/settings_screen.tscn (CheckUpdateButton) -> kedua-duanya membuka modal scenes/update_dialog.tscn.
+- Muat turun berterusan walau skrin off: AKTIF melalui ApkDownloadService (Foreground Service foregroundServiceType="dataSync" + PARTIAL_WAKE_LOCK + WifiLock + HTTP Range resume dengan semakan SHA-256 + notifikasi kemajuan dengan butang Batal).
+- Auto-install selepas muat turun: AKTIF melalui UpdaterFileProvider (content:// URI) + Intent ACTION_VIEW + semakan canRequestPackageInstalls(). Jika skrin off/app di latar belakang semasa muat turun siap, notifikasi berkeutamaan tinggi dipaparkan dan pemasangan dilancarkan automatik semasa onMainResume().
+- Pencegahan install freeze: Muat turun, pengesahan APK & pengiraan SHA-256 (termasuk semakan APK tertangguh melalui verifyPendingApkAndLaunchAsync) berjalan di thread latar belakang; pelancaran pemasang dibuat di MainLooper selepas lengah 350ms tanpa System.exit/finish(); debounce 2.5s menghalang dua pemasang serentak.
+- Pengesahan integriti SHA-256: AKTIF untuk kedua-dua APK penuh (Java MessageDigest.isEqual) dan patch .pck (Godot FileAccess.get_sha256 semasa muat turun & boot).
 
 ================================================================
 REKOD STRUKTUR FAIL
 ================================================================
-[DITAMBAH — PAKEJ: robo_pathfinder_fasa3b_native_updater.zip]
-- native_android/robo_updater/src/com/muzrc/robopathfinder/updater/UpdaterFileProvider.java  (Baru: subkelas FileProvider authority unik)
-- native_android/robo_updater/src/com/muzrc/robopathfinder/updater/UpdaterBridge.java        (Baru: bridge state, pengesahan APK, pembersihan & auto-install selamat)
-- native_android/robo_updater/src/com/muzrc/robopathfinder/updater/ApkDownloadService.java   (Baru: Foreground Service dataSync, WakeLock, resume & redirect HTTPS)
-- native_android/robo_updater/src/com/muzrc/robopathfinder/updater/RoboUpdaterPlugin.java    (Baru: Godot Plugin v2 singleton "RoboUpdater")
-- native_android/robo_updater/res/xml/robo_updater_file_paths.xml                            (Baru: laluan FileProvider content://)
-- ci/patch_android_build.py                                                                   (Baru: patcher idempoten android/build & AndroidManifest.xml untuk CI)
+[DITAMBAH — PAKEJ: robo_pathfinder_fasa4b2_settings.zip]
+- scenes/settings_screen.tscn   (Baru: skrin Tetapan boleh skrol & modal pengesahan reset kemajuan)
+- scripts/settings_screen.gd    (Baru: kawalan audio/uji bunyi, info updater, padam cache & reset kemajuan)
 
-[DIUBAH — PAKEJ: robo_pathfinder_fasa3b_native_updater.zip]
-- export_presets.cfg              (Diubah: aktifkan gradle_build/use_gradle_build=true, export_format=0, min_sdk="24")
-- .github/workflows/build-apk.yml (Diubah: auto-detect native_android/ & ci/, cache Gradle, eksport GODOT_TEMPLATE_VER & langkah 4b Android Build Template + patch)
-- scripts/update_manager.gd       (Diubah: integrasi penuh event/method native RoboUpdater + bacaan PackageManager)
-- scripts/update_dialog.gd        (Diubah: UI kemajuan APK latar belakang, kebenaran pasang & butang pasang sekarang)
-- handoff.txt                     (Dikemas kini: rekod Fasa 3b & semakan lengkap Arahan #8)
-
-[FAIL FASA 3a — MESTI DIEKSTRAK SEBELUM FASA 3b]
-- project.godot                   (dari robo_pathfinder_fasa3a_updater.zip)
-- scenes/update_dialog.tscn       (dari robo_pathfinder_fasa3a_updater.zip)
-- scripts/main_menu.gd            (dari robo_pathfinder_fasa3a_updater.zip)
+[DIUBAH — PAKEJ: robo_pathfinder_fasa4b2_settings.zip]
+- scripts/player_profile.gd     (Diubah: tambah API reset_active_level_progress() khusus akaun aktif)
+- scripts/update_manager.gd     (Diubah: tambah can_request_package_installs(), get_cache_info() & clear_update_cache())
+- scenes/main_menu.tscn         (Diubah: tambah UtilityRow berisi KEMAS KINI & TETAPAN + kemasan jarak menegak)
+- scripts/main_menu.gd          (Diubah: sambung SettingsButton, laluan baharu btn_update, teks lencana ringkas & disconnect signal)
+- handoff.txt                   (Dikemas kini: rekod Fasa 4b2, semakan Arahan #8 & struktur fail)
 
 [FAIL SEDIA ADA — TIDAK DIUBAH]
+- .github/workflows/build-apk.yml
+- project.godot
+- export_presets.cfg
 - version.json
 - icon.svg
+- assets/icons/icon_192.png
+- assets/icons/icon_adaptive_bg_432.png
+- assets/icons/icon_adaptive_fg_432.png
+- ci/patch_android_build.py
+- native_android/robo_updater/**
+- scenes/update_dialog.tscn
+- scripts/update_dialog.gd
 - data/levels.json
 - scripts/avatar_data.gd
 - scripts/trophy_data.gd
-- scripts/player_profile.gd
 - scripts/level_repository.gd
 - scripts/sound_fx.gd
 - scripts/game_board_3d.gd
@@ -116,7 +116,6 @@ REKOD STRUKTUR FAIL
 - scenes/level_select.tscn
 - scripts/game_screen.gd
 - scenes/game_screen.tscn
-- scenes/main_menu.tscn
 - scripts/profile_screen.gd
 - scenes/profile_screen.tscn
 - scripts/trophy_room.gd
@@ -125,8 +124,9 @@ REKOD STRUKTUR FAIL
 - scenes/account_screen.tscn
 
 [NOTA BUILD]
-- Ekstrak Fasa 3a DAHULU, kemudian Fasa 3b ke dalam ~/Robo-Pathfinder supaya semua fail baharu & terkini bergabung tepat.
-- Kerana project.godot, export_presets.cfg, native_android/, ci/ dan workflow berubah, gunakan tag [full] pada commit untuk membina satu APK penuh yang mengandungi semua ciri Fasa 3a + 3b.
+- Pakej Fasa 4b2 tidak mengubah project.godot, export_presets.cfg, native_android/, ci/ atau workflow.
+- Jika Fasa 3a, 3b, 4a & 4b1 sudah berada di branch main dan APK penuhnya sudah terpasang, push biasa akan auto-trigger mod "pck_patch".
+- Jika APK di telefon masih versi lama (v1.0.5), guna tag [full] pada mesej commit selepas mengekstrak semua pakej yang tertangguh.
 
 ================================================================
 ARAHAN GIT CLONE (RUJUKAN)

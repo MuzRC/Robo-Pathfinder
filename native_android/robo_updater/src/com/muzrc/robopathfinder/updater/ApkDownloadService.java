@@ -28,7 +28,8 @@ import java.util.Locale;
 
 /**
  * Foreground Service (dataSync) that keeps APK downloads running continuously
- * even when the phone screen is turned off or the game is minimized.
+ * even when the phone screen is turned off or the game is minimized, with
+ * background SHA-256 verification before auto-install handoff.
  */
 public class ApkDownloadService extends Service {
     private static final String TAG = "ApkDownloadService";
@@ -40,6 +41,7 @@ public class ApkDownloadService extends Service {
     public static final String EXTRA_FILE_NAME = "extra_file_name";
     public static final String EXTRA_EXPECTED_SIZE = "extra_expected_size";
     public static final String EXTRA_TARGET_VERSION_CODE = "extra_target_version_code";
+    public static final String EXTRA_EXPECTED_SHA256 = "extra_expected_sha256";
 
     private static final String CHANNEL_PROGRESS_ID = "robo_updater_progress";
     private static final String CHANNEL_DONE_ID = "robo_updater_done";
@@ -87,14 +89,23 @@ public class ApkDownloadService extends Service {
             final String fileName = UpdaterBridge.sanitizeApkFileName(intent.getStringExtra(EXTRA_FILE_NAME));
             final long expectedSize = intent.getLongExtra(EXTRA_EXPECTED_SIZE, 0L);
             final long targetVerCode = intent.getLongExtra(EXTRA_TARGET_VERSION_CODE, 0L);
+            final String expectedSha = UpdaterBridge.normalizeSha256(intent.getStringExtra(EXTRA_EXPECTED_SHA256));
 
-            // Start foreground immediately to satisfy Android 12-16 timing limits
             startForegroundCompat(buildProgressNotification("Menyediakan muat turun...", 0, 100, true));
 
             if (!UpdaterBridge.isAllowedHttpsUrl(url)) {
                 UpdaterBridge.setDownloading(false);
                 UpdaterBridge.emitSimple(this, "error", "Pautan APK tidak sah atau tidak selamat.");
                 postStatusNotification("Kemas Kini Gagal", "Pautan muat turun APK tidak sah.", null);
+                stopForegroundCompat();
+                stopSelf(startId);
+                return START_NOT_STICKY;
+            }
+
+            if (!expectedSha.isEmpty() && !UpdaterBridge.isValidSha256Hex(expectedSha)) {
+                UpdaterBridge.setDownloading(false);
+                UpdaterBridge.emitSimple(this, "error", "Format hash SHA-256 dalam version.json tidak sah.");
+                postStatusNotification("Kemas Kini Gagal", "Hash keselamatan SHA-256 tidak sah.", null);
                 stopForegroundCompat();
                 stopSelf(startId);
                 return START_NOT_STICKY;
@@ -111,7 +122,7 @@ public class ApkDownloadService extends Service {
             mWorkerThread = new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    runDownloadLoop(url, fileName, expectedSize, targetVerCode);
+                    runDownloadLoop(url, fileName, expectedSize, targetVerCode, expectedSha);
                 }
             }, "RoboApkDownloader");
             mWorkerThread.start();
@@ -138,6 +149,15 @@ public class ApkDownloadService extends Service {
         super.onDestroy();
     }
 
+    private void clearPartPrefs(SharedPreferences prefs) {
+        prefs.edit()
+                .remove(UpdaterBridge.KEY_PART_URL)
+                .remove(UpdaterBridge.KEY_PART_EXPECTED_SIZE)
+                .remove(UpdaterBridge.KEY_PART_EXPECTED_SHA256)
+                .remove(UpdaterBridge.KEY_PART_FILE_NAME)
+                .apply();
+    }
+
     private void cancelDownload() {
         mCancelRequested = true;
         closeActiveConnection();
@@ -146,11 +166,7 @@ public class ApkDownloadService extends Service {
             if (partFile.exists()) {
                 partFile.delete();
             }
-            UpdaterBridge.prefs(this).edit()
-                    .remove(UpdaterBridge.KEY_PART_URL)
-                    .remove(UpdaterBridge.KEY_PART_EXPECTED_SIZE)
-                    .remove(UpdaterBridge.KEY_PART_FILE_NAME)
-                    .apply();
+            clearPartPrefs(UpdaterBridge.prefs(this));
         } catch (Throwable ignored) {
         }
         UpdaterBridge.setDownloading(false);
@@ -167,9 +183,10 @@ public class ApkDownloadService extends Service {
         }
     }
 
-    private void runDownloadLoop(String originalUrl, String fileName, long expectedSize, long targetVerCode) {
+    private void runDownloadLoop(String originalUrl, String fileName, long expectedSize, long targetVerCode, String expectedSha) {
         PowerManager.WakeLock wakeLock = null;
         WifiManager.WifiLock wifiLock = null;
+        SharedPreferences prefs = UpdaterBridge.prefs(this);
         try {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             if (pm != null) {
@@ -194,10 +211,14 @@ public class ApkDownloadService extends Service {
             File partFile = new File(updatesDir, UpdaterBridge.PART_FILE_NAME);
             File finalFile = new File(updatesDir, fileName);
 
-            SharedPreferences prefs = UpdaterBridge.prefs(this);
             String savedPartUrl = prefs.getString(UpdaterBridge.KEY_PART_URL, "");
+            String savedPartSha = UpdaterBridge.normalizeSha256(prefs.getString(UpdaterBridge.KEY_PART_EXPECTED_SHA256, ""));
             long existingBytes = 0L;
-            if (partFile.exists() && originalUrl.equals(savedPartUrl)) {
+            boolean canResume = partFile.exists()
+                    && originalUrl.equals(savedPartUrl)
+                    && expectedSha.equals(savedPartSha);
+
+            if (canResume) {
                 long partLen = partFile.length();
                 if (partLen > 0L && (expectedSize <= 0L || partLen < expectedSize)) {
                     existingBytes = partLen;
@@ -211,6 +232,7 @@ public class ApkDownloadService extends Service {
             prefs.edit()
                     .putString(UpdaterBridge.KEY_PART_URL, originalUrl)
                     .putLong(UpdaterBridge.KEY_PART_EXPECTED_SIZE, expectedSize)
+                    .putString(UpdaterBridge.KEY_PART_EXPECTED_SHA256, expectedSha)
                     .putString(UpdaterBridge.KEY_PART_FILE_NAME, fileName)
                     .apply();
 
@@ -321,16 +343,30 @@ public class ApkDownloadService extends Service {
                 return;
             }
 
-            // Verify APK integrity off the UI thread
-            UpdaterBridge.emitSimple(this, "verifying", "Mengesahkan integriti fail APK...");
-            updateProgressNotification("Mengesahkan fail APK...", 100, 100, true);
+            UpdaterBridge.emitSimple(this, "verifying", "Mengesahkan integriti & SHA-256 fail APK...");
+            updateProgressNotification("Mengesahkan integriti SHA-256...", 100, 100, true);
 
             if (!UpdaterBridge.isValidApkFile(partFile, expectedSize)) {
                 partFile.delete();
+                clearPartPrefs(prefs);
                 throw new RuntimeException("Fail APK yang dimuat turun tidak lengkap atau rosak.");
             }
 
-            // Remove stale previous APKs before replacing with the newly verified one
+            boolean shaVerified = false;
+            String verifiedSha = "";
+            if (!expectedSha.isEmpty()) {
+                String actualSha = UpdaterBridge.computeFileSha256(partFile);
+                if (!UpdaterBridge.verifyFileSha256(partFile, expectedSha)) {
+                    partFile.delete();
+                    clearPartPrefs(prefs);
+                    throw new RuntimeException("Pengesahan SHA-256 APK gagal! Fail dipadam demi keselamatan.");
+                }
+                shaVerified = true;
+                verifiedSha = actualSha;
+            } else {
+                verifiedSha = UpdaterBridge.computeFileSha256(partFile);
+            }
+
             if (finalFile.exists()) {
                 finalFile.delete();
             }
@@ -338,14 +374,10 @@ public class ApkDownloadService extends Service {
                 throw new RuntimeException("Gagal menamakan fail APK dalam storan.");
             }
 
-            prefs.edit()
-                    .remove(UpdaterBridge.KEY_PART_URL)
-                    .remove(UpdaterBridge.KEY_PART_EXPECTED_SIZE)
-                    .remove(UpdaterBridge.KEY_PART_FILE_NAME)
-                    .apply();
+            clearPartPrefs(prefs);
 
             UpdaterBridge.setDownloading(false);
-            UpdaterBridge.savePendingApk(this, finalFile.getAbsolutePath(), targetVerCode, true);
+            UpdaterBridge.savePendingApk(this, finalFile.getAbsolutePath(), targetVerCode, verifiedSha, true);
 
             boolean canAutoLaunch = UpdaterBridge.isAppForeground() && UpdaterBridge.isScreenInteractive(this);
             PendingIntent donePi = UpdaterBridge.buildInstallNotificationPendingIntent(this, finalFile);
@@ -356,7 +388,7 @@ public class ApkDownloadService extends Service {
                         "Ketuk untuk benarkan pemasangan APK Robo Pathfinder.",
                         donePi
                 );
-                UpdaterBridge.emitSimple(this, "permission_needed", "APK siap! Benarkan 'Pasang aplikasi tidak diketahui' untuk teruskan pemasangan.");
+                UpdaterBridge.emitStatusWithSha(this, "permission_needed", "APK siap! Benarkan 'Pasang aplikasi tidak diketahui' untuk teruskan pemasangan.", shaVerified);
                 if (canAutoLaunch) {
                     UpdaterBridge.openInstallPermissionSettings(this, null);
                 }
@@ -366,16 +398,21 @@ public class ApkDownloadService extends Service {
                         "Membuka pemasang APK Robo Pathfinder...",
                         donePi
                 );
-                UpdaterBridge.emitSimple(this, "completed", "APK siap dimuat turun! Membuka pemasang secara automatik...");
+                String okMsg = shaVerified
+                        ? "APK disahkan (SHA-256 ✓)! Membuka pemasang secara automatik..."
+                        : "APK siap dimuat turun! Membuka pemasang secara automatik...";
+                UpdaterBridge.emitStatusWithSha(this, "completed", okMsg, shaVerified);
                 UpdaterBridge.launchInstallerSafely(this, finalFile, false);
             } else {
-                // Screen off or app backgrounded: notify user and auto-install on next resume
                 postStatusNotification(
                         "Kemas Kini Robo Pathfinder Siap!",
                         "Ketuk di sini untuk memasang versi baharu sekarang.",
                         donePi
                 );
-                UpdaterBridge.emitSimple(this, "ready_background", "APK siap dimuat turun! Ketuk notifikasi atau buka aplikasi untuk memasang.");
+                String bgMsg = shaVerified
+                        ? "APK disahkan (SHA-256 ✓)! Ketuk notifikasi atau buka aplikasi untuk memasang."
+                        : "APK siap dimuat turun! Ketuk notifikasi atau buka aplikasi untuk memasang.";
+                UpdaterBridge.emitStatusWithSha(this, "ready_background", bgMsg, shaVerified);
             }
         } catch (Throwable t) {
             Log.e(TAG, "Ralat muat turun APK: " + t.getMessage());
@@ -413,7 +450,7 @@ public class ApkDownloadService extends Service {
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setRequestMethod("GET");
-            conn.setRequestProperty("User-Agent", "RoboPathfinder-NativeUpdater/1.0");
+            conn.setRequestProperty("User-Agent", "RoboPathfinder-NativeUpdater/1.1");
             conn.setRequestProperty("Accept-Encoding", "identity");
             if (rangeStart > 0L) {
                 conn.setRequestProperty("Range", "bytes=" + rangeStart + "-");

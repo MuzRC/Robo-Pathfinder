@@ -616,7 +616,7 @@ jobs:
             exit 1
           fi
 
-      - name: 7. Export & Sign Release APK (Mod full_apk)
+      - name: 7. Export, Sign & Kira SHA-256 Release APK (Mod full_apk)
         if: steps.detect.outputs.should_build == 'true' && env.BUILD_MODE == 'full_apk'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -652,14 +652,19 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose "build/$FINAL_APK_NAME"
 
           APK_SIZE=$(stat -c%s "build/$FINAL_APK_NAME")
+          APK_SHA256=$(sha256sum "build/$FINAL_APK_NAME" | awk '{print tolower($1)}')
+          echo "APK SHA-256: $APK_SHA256"
+          printf '\n> Integriti SHA-256: `%s`\n' "$APK_SHA256" >> release_notes.md
+
           echo "RELEASE_FILE_PATH=build/$FINAL_APK_NAME" >> "$GITHUB_ENV"
           echo "RELEASE_FILE_NAME=$FINAL_APK_NAME" >> "$GITHUB_ENV"
           echo "RELEASE_FILE_SIZE=$APK_SIZE" >> "$GITHUB_ENV"
+          echo "RELEASE_FILE_SHA256=$APK_SHA256" >> "$GITHUB_ENV"
           echo "RELEASE_TAG=v${APP_VERSION}" >> "$GITHUB_ENV"
           echo "RELEASE_TITLE=Robo Pathfinder Release v${APP_VERSION}" >> "$GITHUB_ENV"
           rm -f release.keystore "build/aligned.apk" "build/robo-pathfinder-unsigned.apk"
 
-      - name: 7b. Export Kemas Kini Kecil .pck (Mod pck_patch)
+      - name: 7b. Export & Kira SHA-256 Kemas Kini Kecil .pck (Mod pck_patch)
         if: steps.detect.outputs.should_build == 'true' && env.BUILD_MODE == 'pck_patch'
         run: |
           set -euo pipefail
@@ -675,9 +680,14 @@ jobs:
           fi
 
           PCK_SIZE=$(stat -c%s "build/$FINAL_PCK_NAME")
+          PCK_SHA256=$(sha256sum "build/$FINAL_PCK_NAME" | awk '{print tolower($1)}')
+          echo "PCK SHA-256: $PCK_SHA256"
+          printf '\n> Integriti SHA-256: `%s`\n' "$PCK_SHA256" >> release_notes.md
+
           echo "RELEASE_FILE_PATH=build/$FINAL_PCK_NAME" >> "$GITHUB_ENV"
           echo "RELEASE_FILE_NAME=$FINAL_PCK_NAME" >> "$GITHUB_ENV"
           echo "RELEASE_FILE_SIZE=$PCK_SIZE" >> "$GITHUB_ENV"
+          echo "RELEASE_FILE_SHA256=$PCK_SHA256" >> "$GITHUB_ENV"
           echo "RELEASE_TAG=patch-v${APP_VERSION}" >> "$GITHUB_ENV"
           echo "RELEASE_TITLE=Robo Pathfinder Patch v${APP_VERSION}" >> "$GITHUB_ENV"
 
@@ -693,7 +703,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: 9. Kemaskini version.json di GitHub
+      - name: 9. Kemaskini version.json di GitHub (Termasuk SHA-256)
         if: steps.detect.outputs.should_build == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -702,7 +712,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - << 'PYEOF'
-          import json, os
+          import json, os, re
           from datetime import datetime, timezone
 
           app_ver = os.environ["APP_VERSION"]
@@ -710,10 +720,14 @@ jobs:
           build_mode = os.environ["BUILD_MODE"]
           file_name = os.environ["RELEASE_FILE_NAME"]
           file_size = int(os.environ.get("RELEASE_FILE_SIZE", "-1"))
+          file_sha256 = os.environ.get("RELEASE_FILE_SHA256", "").strip().lower()
           release_tag = os.environ["RELEASE_TAG"]
           repo = os.environ["GITHUB_REPOSITORY"]
           today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
           download_url = f"https://github.com/{repo}/releases/download/{release_tag}/{file_name}"
+
+          if file_sha256 and not re.fullmatch(r"[0-9a-f]{64}", file_sha256):
+              raise SystemExit(f"ERROR: Format SHA-256 tidak sah: {file_sha256}")
 
           existing = {}
           if os.path.exists("version.json"):
@@ -739,9 +753,11 @@ jobs:
                   "apkUrl": download_url,
                   "downloadUrl": download_url,
                   "size": file_size,
+                  "apkSha256": file_sha256,
                   "patchVersion": ver_code,
                   "pckUrl": "",
                   "pckSize": 0,
+                  "pckSha256": "",
                   "releaseNotes": clean_notes,
                   "updatedAt": today
               }
@@ -755,9 +771,11 @@ jobs:
                   "apkUrl": existing.get("apkUrl", ""),
                   "downloadUrl": existing.get("downloadUrl", ""),
                   "size": existing.get("size", 0),
+                  "apkSha256": str(existing.get("apkSha256", "")).strip().lower(),
                   "patchVersion": ver_code,
                   "pckUrl": download_url,
                   "pckSize": file_size,
+                  "pckSha256": file_sha256,
                   "releaseNotes": clean_notes,
                   "updatedAt": today
               }
@@ -765,6 +783,7 @@ jobs:
           with open("version.json", "w", encoding="utf-8") as f:
               json.dump(payload, f, indent=2, ensure_ascii=False)
               f.write("\n")
+          print(f"version.json dikemas kini ({build_mode}, sha256={file_sha256[:12]}...)")
           PYEOF
 
           TARGET_BRANCH="${GITHUB_REF_NAME:-main}"

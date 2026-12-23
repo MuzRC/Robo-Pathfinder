@@ -63,7 +63,8 @@ public class RoboUpdaterPlugin extends GodotPlugin implements UpdaterBridge.Even
             long pendingCode = UpdaterBridge.prefs(ctx).getLong(UpdaterBridge.KEY_PENDING_APK_CODE, 0L);
             long currentCode = UpdaterBridge.getInstalledVersionCode(ctx);
             if (pendingApk != null && (pendingCode <= 0L || pendingCode > currentCode)) {
-                UpdaterBridge.launchInstallerSafely(ctx, pendingApk, false);
+                String savedSha = UpdaterBridge.prefs(ctx).getString(UpdaterBridge.KEY_PENDING_APK_SHA256, "");
+                UpdaterBridge.verifyPendingApkAndLaunchAsync(ctx, pendingApk, savedSha, false);
             } else {
                 UpdaterBridge.clearPendingApk(ctx);
                 UpdaterBridge.cleanOldApks(ctx);
@@ -156,7 +157,7 @@ public class RoboUpdaterPlugin extends GodotPlugin implements UpdaterBridge.Even
     }
 
     @UsedByGodot
-    public boolean startApkUpdate(String url, String fileName, String expectedSizeStr, String targetVersionCodeStr) {
+    public boolean startApkUpdate(String url, String fileName, String expectedSizeStr, String targetVersionCodeStr, String expectedSha256) {
         Context ctx = getSafeContext();
         if (ctx == null) {
             return false;
@@ -166,7 +167,12 @@ public class RoboUpdaterPlugin extends GodotPlugin implements UpdaterBridge.Even
             return false;
         }
 
-        // Request Android 13+ notification permission gently without blocking download
+        String normSha = UpdaterBridge.normalizeSha256(expectedSha256);
+        if (!normSha.isEmpty() && !UpdaterBridge.isValidSha256Hex(normSha)) {
+            UpdaterBridge.emitSimple(ctx, "error", "Format hash SHA-256 tidak sah.");
+            return false;
+        }
+
         if (Build.VERSION.SDK_INT >= 33 && !hasNotificationPermission()) {
             requestNotificationPermission();
         }
@@ -186,12 +192,17 @@ public class RoboUpdaterPlugin extends GodotPlugin implements UpdaterBridge.Even
         } catch (Throwable ignored) {
         }
 
-        // Reuse already downloaded verified APK for the exact same version if still on device
+        // Reuse cached verified APK only when version code, size, header AND SHA-256 match
         File existingPending = UpdaterBridge.getPendingApkFile(ctx);
         long savedCode = UpdaterBridge.prefs(ctx).getLong(UpdaterBridge.KEY_PENDING_APK_CODE, 0L);
-        if (existingPending != null && targetVerCode > 0L && savedCode == targetVerCode && UpdaterBridge.isValidApkFile(existingPending, expectedSize)) {
-            UpdaterBridge.launchInstallerSafely(ctx, existingPending, true);
-            return true;
+        if (existingPending != null && targetVerCode > 0L && savedCode == targetVerCode) {
+            if (UpdaterBridge.isValidApkFile(existingPending, expectedSize) && UpdaterBridge.verifyFileSha256(existingPending, normSha)) {
+                UpdaterBridge.emitStatusWithSha(ctx, "completed", "APK sedia ada disahkan! Membuka pemasang...", !normSha.isEmpty());
+                UpdaterBridge.launchInstallerSafely(ctx, existingPending, true);
+                return true;
+            }
+            existingPending.delete();
+            UpdaterBridge.clearPendingApk(ctx);
         }
 
         Intent svc = new Intent(ctx, ApkDownloadService.class);
@@ -200,6 +211,7 @@ public class RoboUpdaterPlugin extends GodotPlugin implements UpdaterBridge.Even
         svc.putExtra(ApkDownloadService.EXTRA_FILE_NAME, UpdaterBridge.sanitizeApkFileName(fileName));
         svc.putExtra(ApkDownloadService.EXTRA_EXPECTED_SIZE, expectedSize);
         svc.putExtra(ApkDownloadService.EXTRA_TARGET_VERSION_CODE, targetVerCode);
+        svc.putExtra(ApkDownloadService.EXTRA_EXPECTED_SHA256, normSha);
 
         try {
             if (Build.VERSION.SDK_INT >= 26) {
@@ -242,7 +254,9 @@ public class RoboUpdaterPlugin extends GodotPlugin implements UpdaterBridge.Even
             UpdaterBridge.emitSimple(ctx, "error", "Tiada fail APK yang sedia untuk dipasang.");
             return false;
         }
-        return UpdaterBridge.launchInstallerSafely(ctx, apk, true);
+        String savedSha = UpdaterBridge.prefs(ctx).getString(UpdaterBridge.KEY_PENDING_APK_SHA256, "");
+        UpdaterBridge.verifyPendingApkAndLaunchAsync(ctx, apk, savedSha, true);
+        return true;
     }
 
     @UsedByGodot

@@ -22,7 +22,8 @@ const LevelRepository = preload("res://scripts/level_repository.gd")
 @onready var btn_play: Button = $SafeArea/VBoxContainer/ButtonsBox/PlayButton
 @onready var btn_levels: Button = $SafeArea/VBoxContainer/ButtonsBox/LevelsButton
 @onready var btn_trophy: Button = $SafeArea/VBoxContainer/ButtonsBox/TrophyButton
-@onready var btn_update: Button = $SafeArea/VBoxContainer/ButtonsBox/UpdateButton
+@onready var btn_update: Button = $SafeArea/VBoxContainer/ButtonsBox/UtilityRow/UpdateButton
+@onready var btn_settings: Button = $SafeArea/VBoxContainer/ButtonsBox/UtilityRow/SettingsButton
 @onready var btn_exit: Button = $SafeArea/VBoxContainer/ButtonsBox/ExitButton
 
 var _bob_time: float = 0.0
@@ -40,6 +41,7 @@ func _ready() -> void:
 	btn_levels.pressed.connect(_on_levels_pressed)
 	btn_trophy.pressed.connect(_on_trophy_pressed)
 	btn_update.pressed.connect(_on_update_pressed)
+	btn_settings.pressed.connect(_on_settings_pressed)
 	btn_exit.pressed.connect(_on_exit_pressed)
 
 	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
@@ -63,6 +65,13 @@ func _ready() -> void:
 	_refresh_profile_ui()
 
 func _exit_tree() -> void:
+	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
+	if profile_node != null:
+		if profile_node.is_connected("profile_changed", _refresh_profile_ui):
+			profile_node.disconnect("profile_changed", _refresh_profile_ui)
+		if profile_node.is_connected("accounts_changed", _refresh_profile_ui):
+			profile_node.disconnect("accounts_changed", _refresh_profile_ui)
+
 	var updater: Node = get_node_or_null("/root/UpdateManager")
 	if updater != null and updater.is_connected("check_completed", _on_update_check_completed):
 		updater.disconnect("check_completed", _on_update_check_completed)
@@ -130,12 +139,12 @@ func _apply_update_badge(result: Dictionary) -> void:
 	sb.set_border_width_all(2)
 
 	if status == "apk_update" or status == "patch_update":
-		btn_update.text = "SEMAK KEMAS KINI • BAHARU!"
+		btn_update.text = "KEMAS KINI • BARU!"
 		sb.bg_color = Color(0.086, 0.176, 0.286, 1.0)
 		sb.border_color = Color(0.204, 0.827, 0.600, 0.90)
 		btn_update.add_theme_color_override("font_color", Color(0.204, 0.827, 0.600, 1.0))
 	else:
-		btn_update.text = "SEMAK KEMAS KINI"
+		btn_update.text = "KEMAS KINI"
 		sb.bg_color = Color(0.117647, 0.160784, 0.231373, 1.0)
 		sb.border_color = Color(0.278431, 0.333333, 0.411765, 1.0)
 		btn_update.add_theme_color_override("font_color", Color(0.219608, 0.741176, 0.972549, 1.0))
@@ -194,11 +203,16 @@ func _on_update_pressed() -> void:
 			var inst: Node = (packed as PackedScene).instantiate()
 			if inst is ColorRect:
 				_update_dialog = inst as ColorRect
+				if _update_dialog.has_signal("dialog_closed"):
+					_update_dialog.connect("dialog_closed", _refresh_version_footer)
 				add_child(_update_dialog)
 	if _update_dialog != null and _update_dialog.has_method("open_and_check"):
 		_update_dialog.call("open_and_check")
 	else:
 		status_label.text = "Gagal membuka dialog kemas kini."
+
+func _on_settings_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/settings_screen.tscn")
 
 func _on_exit_pressed() -> void:
 	get_tree().quit()

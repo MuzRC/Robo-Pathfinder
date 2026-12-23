@@ -112,10 +112,10 @@ func _refresh_current_version_header() -> void:
 		info_note_label.text = patch_err
 		info_note_label.add_theme_color_override("font_color", Color(0.984, 0.749, 0.141, 1.0))
 	elif is_native:
-		info_note_label.text = "Muat turun APK latar belakang aktif — terus berjalan walaupun skrin padam & auto-install apabila siap."
+		info_note_label.text = "Muat turun APK latar belakang aktif — kekal jalan walau skrin off, disahkan SHA-256 & auto-install apabila siap."
 		info_note_label.add_theme_color_override("font_color", Color(0.580, 0.639, 0.722, 1.0))
 	else:
-		info_note_label.text = "Mod sandaran aktif: APK dibuka melalui pelayar sistem, manakala patch .pck dimuat turun terus dalam aplikasi."
+		info_note_label.text = "Mod sandaran aktif: APK dibuka melalui pelayar sistem, manakala patch .pck disahkan SHA-256 dalam aplikasi."
 		info_note_label.add_theme_color_override("font_color", Color(0.580, 0.639, 0.722, 1.0))
 
 func _on_check_started() -> void:
@@ -157,21 +157,29 @@ func _on_check_completed(result: Dictionary) -> void:
 	if status == "apk_update":
 		var r_name: String = str(result.get("remote_apk_name", result.get("remote_latest", "")))
 		var apk_sz: int = int(result.get("apk_size", 0))
+		var apk_sha: String = str(result.get("apk_sha256", "")).strip_edges()
 		mode_pill_label.text = "APK PENUH"
 		new_ver_label.text = "v%s" % r_name
 		size_val_label.text = _fmt_bytes(apk_sz)
 		status_label.text = msg
 		status_label.add_theme_color_override("font_color", Color(0.984, 0.749, 0.141, 1.0))
+		if apk_sha != "" and str(_updater.get("last_patch_error")) == "":
+			info_note_label.text = "Dilindungi SHA-256 (%s…) • Muat turun latar belakang & auto-install." % apk_sha.substr(0, 12)
+			info_note_label.add_theme_color_override("font_color", Color(0.204, 0.827, 0.600, 1.0))
 		progress_box.visible = false
 		_set_action_button("download_apk", "MUAT TURUN APK", false, Color(0.055, 0.647, 0.914, 1.0))
 	elif status == "patch_update":
 		var p_ver_str: String = str(result.get("remote_latest", str(result.get("remote_patch_code", 0))))
 		var p_sz: int = int(result.get("pck_size", 0))
+		var p_sha: String = str(result.get("pck_sha256", "")).strip_edges()
 		mode_pill_label.text = "PATCH .PCK"
 		new_ver_label.text = "Patch v%s" % p_ver_str
 		size_val_label.text = _fmt_bytes(p_sz)
 		status_label.text = msg
 		status_label.add_theme_color_override("font_color", Color(0.204, 0.827, 0.600, 1.0))
+		if p_sha != "" and str(_updater.get("last_patch_error")) == "":
+			info_note_label.text = "Patch dilindungi SHA-256 (%s…) • Muat turun pantas dalam aplikasi." % p_sha.substr(0, 12)
+			info_note_label.add_theme_color_override("font_color", Color(0.204, 0.827, 0.600, 1.0))
 		progress_box.visible = false
 		_set_action_button("download_patch", "MUAT TURUN PATCH", false, Color(0.063, 0.725, 0.506, 1.0))
 	else:
@@ -245,21 +253,23 @@ func _show_permission_needed_state(message: String) -> void:
 	_set_action_button("grant_permission", "BENARKAN PASANG", false, Color(0.851, 0.467, 0.024, 1.0))
 
 func _show_apk_ready_state(message: String) -> void:
+	var sha_ok: bool = _updater != null and bool(_updater.get("last_sha256_verified"))
 	mode_pill_label.text = "SIAP PASANG"
 	progress_box.visible = true
 	progress_bar.max_value = 100.0
 	progress_bar.value = 100.0
-	progress_text_label.text = "100% • Fail APK disahkan"
+	progress_text_label.text = "100% • APK disahkan (SHA-256 ✓)" if sha_ok else "100% • Fail APK disahkan"
 	status_label.text = message
 	status_label.add_theme_color_override("font_color", Color(0.204, 0.827, 0.600, 1.0))
 	_set_action_button("install_apk", "PASANG SEKARANG", false, Color(0.063, 0.725, 0.506, 1.0))
 
 func _show_patch_ready_state(message: String) -> void:
+	var sha_ok: bool = _updater != null and bool(_updater.get("last_sha256_verified"))
 	mode_pill_label.text = "SIAP"
 	progress_box.visible = true
 	progress_bar.max_value = 100.0
 	progress_bar.value = 100.0
-	progress_text_label.text = "100% • Disahkan (header GDPC)"
+	progress_text_label.text = "100% • Disahkan (GDPC + SHA-256 ✓)" if sha_ok else "100% • Disahkan (header GDPC)"
 	status_label.text = message
 	status_label.add_theme_color_override("font_color", Color(0.204, 0.827, 0.600, 1.0))
 	_set_action_button("restart_quit", "TUTUP & GUNA PATCH", false, Color(0.063, 0.725, 0.506, 1.0))

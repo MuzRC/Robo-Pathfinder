@@ -20,20 +20,23 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.security.MessageDigest;
 import java.util.Locale;
 
 /**
- * Thread-safe shared state & installer handoff bridge between ApkDownloadService
- * and RoboUpdaterPlugin (Godot 4 plugin v2).
+ * Thread-safe shared state, SHA-256 verifier & installer handoff bridge between
+ * ApkDownloadService and RoboUpdaterPlugin (Godot 4 plugin v2).
  */
 public final class UpdaterBridge {
     private static final String TAG = "RoboUpdater";
     public static final String PREFS_NAME = "robo_updater_prefs";
     public static final String KEY_PENDING_APK_PATH = "pending_apk_path";
     public static final String KEY_PENDING_APK_CODE = "pending_apk_code";
+    public static final String KEY_PENDING_APK_SHA256 = "pending_apk_sha256";
     public static final String KEY_PENDING_AUTO_INSTALL = "pending_auto_install";
     public static final String KEY_PART_URL = "part_url";
     public static final String KEY_PART_EXPECTED_SIZE = "part_expected_size";
+    public static final String KEY_PART_EXPECTED_SHA256 = "part_expected_sha256";
     public static final String KEY_PART_FILE_NAME = "part_file_name";
     public static final String KEY_LAST_STATE_JSON = "last_state_json";
 
@@ -41,6 +44,7 @@ public final class UpdaterBridge {
     private static final long MIN_APK_BYTES = 1048576L;
     private static final long INSTALL_DEBOUNCE_MS = 2500L;
     private static final long STALE_APK_AGE_MS = 7L * 24L * 60L * 60L * 1000L;
+    private static final int HASH_BUFFER_BYTES = 65536;
 
     public interface EventListener {
         void onUpdaterEvent(String jsonPayload);
@@ -51,6 +55,7 @@ public final class UpdaterBridge {
     private static EventListener sListener = null;
     private static volatile boolean sAppForeground = true;
     private static volatile boolean sDownloading = false;
+    private static volatile boolean sVerifyingPending = false;
     private static volatile long sLastInstallLaunchMs = 0L;
     private static String sLastStateJson = "{\"event\":\"idle\"}";
 
@@ -119,6 +124,97 @@ public final class UpdaterBridge {
             name = name + ".apk";
         }
         return name;
+    }
+
+    public static String normalizeSha256(String rawHash) {
+        if (rawHash == null) {
+            return "";
+        }
+        return rawHash.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public static boolean isValidSha256Hex(String rawHash) {
+        String norm = normalizeSha256(rawHash);
+        if (norm.length() != 64) {
+            return false;
+        }
+        for (int i = 0; i < 64; i++) {
+            char c = norm.charAt(i);
+            boolean isHex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+            if (!isHex) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static byte[] hexToBytes(String hex) {
+        int len = hex.length();
+        byte[] out = new byte[len / 2];
+        for (int i = 0; i < len; i += 2) {
+            int hi = Character.digit(hex.charAt(i), 16);
+            int lo = Character.digit(hex.charAt(i + 1), 16);
+            out[i / 2] = (byte) ((hi << 4) + lo);
+        }
+        return out;
+    }
+
+    private static String bytesToHex(byte[] bytes) {
+        char[] hexChars = "0123456789abcdef".toCharArray();
+        char[] out = new char[bytes.length * 2];
+        for (int i = 0; i < bytes.length; i++) {
+            int v = bytes[i] & 0xFF;
+            out[i * 2] = hexChars[v >>> 4];
+            out[i * 2 + 1] = hexChars[v & 0x0F];
+        }
+        return new String(out);
+    }
+
+    public static String computeFileSha256(File file) {
+        if (file == null || !file.exists() || !file.isFile()) {
+            return "";
+        }
+        FileInputStream fis = null;
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            fis = new FileInputStream(file);
+            byte[] buf = new byte[HASH_BUFFER_BYTES];
+            int read;
+            while ((read = fis.read(buf)) != -1) {
+                md.update(buf, 0, read);
+            }
+            return bytesToHex(md.digest());
+        } catch (Throwable t) {
+            Log.e(TAG, "Gagal mengira SHA-256: " + t.getMessage());
+            return "";
+        } finally {
+            if (fis != null) {
+                try {
+                    fis.close();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    /**
+     * Verify file SHA-256 using constant-time byte comparison.
+     * If expectedSha256 is empty, returns true for backward compatibility with older releases.
+     * If expectedSha256 is non-empty but malformed, fails closed (returns false).
+     */
+    public static boolean verifyFileSha256(File file, String expectedSha256) {
+        String normExpected = normalizeSha256(expectedSha256);
+        if (normExpected.isEmpty()) {
+            return true;
+        }
+        if (!isValidSha256Hex(normExpected)) {
+            return false;
+        }
+        String actual = computeFileSha256(file);
+        if (!isValidSha256Hex(actual)) {
+            return false;
+        }
+        return MessageDigest.isEqual(hexToBytes(actual), hexToBytes(normExpected));
     }
 
     public static boolean isAllowedHttpsUrl(String rawUrl) {
@@ -234,7 +330,7 @@ public final class UpdaterBridge {
             if (read < 4) {
                 return false;
             }
-            // APK/ZIP magic header: 0x50 0x4B 0x03 0x04 ("PK\x03\x04")
+            // APK/ZIP magic header: 0x50 0x4B 0x03 0x04
             return header[0] == 0x50 && header[1] == 0x4B && header[2] == 0x03 && header[3] == 0x04;
         } catch (Throwable t) {
             return false;
@@ -284,10 +380,11 @@ public final class UpdaterBridge {
         return PendingIntent.getActivity(context, 4202, launchIntent, flags);
     }
 
-    public static void savePendingApk(Context context, String apkPath, long targetVersionCode, boolean autoInstallOnResume) {
+    public static void savePendingApk(Context context, String apkPath, long targetVersionCode, String sha256Hex, boolean autoInstallOnResume) {
         prefs(context).edit()
                 .putString(KEY_PENDING_APK_PATH, apkPath)
                 .putLong(KEY_PENDING_APK_CODE, targetVersionCode)
+                .putString(KEY_PENDING_APK_SHA256, normalizeSha256(sha256Hex))
                 .putBoolean(KEY_PENDING_AUTO_INSTALL, autoInstallOnResume)
                 .apply();
     }
@@ -296,6 +393,7 @@ public final class UpdaterBridge {
         prefs(context).edit()
                 .remove(KEY_PENDING_APK_PATH)
                 .remove(KEY_PENDING_APK_CODE)
+                .remove(KEY_PENDING_APK_SHA256)
                 .putBoolean(KEY_PENDING_AUTO_INSTALL, false)
                 .apply();
     }
@@ -393,6 +491,17 @@ public final class UpdaterBridge {
         }
     }
 
+    public static void emitStatusWithSha(Context context, String event, String message, boolean shaVerified) {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("event", event);
+            obj.put("message", message);
+            obj.put("sha256_verified", shaVerified);
+            emitEvent(context, obj.toString());
+        } catch (Throwable ignored) {
+        }
+    }
+
     public static void emitProgress(Context context, long downloaded, long total, float percent, float speedBps, String message) {
         try {
             JSONObject obj = new JSONObject();
@@ -424,12 +533,48 @@ public final class UpdaterBridge {
                     obj.put("has_pending_apk", pending != null);
                     obj.put("can_install", canRequestPackageInstalls(context));
                     obj.put("pending_apk_code", prefs(context).getLong(KEY_PENDING_APK_CODE, 0L));
+                    obj.put("pending_apk_sha256", prefs(context).getString(KEY_PENDING_APK_SHA256, ""));
                 }
                 return obj.toString();
             } catch (Throwable t) {
                 return "{\"event\":\"idle\",\"is_downloading\":" + sDownloading + "}";
             }
         }
+    }
+
+    /**
+     * Verify cached pending APK SHA-256 on a background thread so UI never freezes
+     * during onMainResume() or manual install taps.
+     */
+    public static void verifyPendingApkAndLaunchAsync(final Context context, final File apkFile, final String expectedSha256, final boolean userTriggered) {
+        if (context == null || apkFile == null || sVerifyingPending) {
+            return;
+        }
+        final Context appCtx = context.getApplicationContext();
+        sVerifyingPending = true;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (!isValidApkFile(apkFile, 0L)) {
+                        apkFile.delete();
+                        clearPendingApk(appCtx);
+                        emitSimple(appCtx, "error", "Fail APK sedia ada rosak dan telah dipadam. Sila muat turun semula.");
+                        return;
+                    }
+                    String normExpected = normalizeSha256(expectedSha256);
+                    if (!normExpected.isEmpty() && !verifyFileSha256(apkFile, normExpected)) {
+                        apkFile.delete();
+                        clearPendingApk(appCtx);
+                        emitSimple(appCtx, "error", "Pengesahan SHA-256 APK gagal! Fail dipadam demi keselamatan. Sila muat turun semula.");
+                        return;
+                    }
+                    launchInstallerSafely(appCtx, apkFile, userTriggered);
+                } finally {
+                    sVerifyingPending = false;
+                }
+            }
+        }, "RoboApkVerifyPending").start();
     }
 
     /**

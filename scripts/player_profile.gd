@@ -410,7 +410,7 @@ func delete_account(target_account_id: String) -> Dictionary:
 		msg = "Akaun '%s' dipadam. Kini aktif: %s." % [removed_name, player_name]
 	return {"ok": true, "message": msg}
 
-# --- API Kemajuan Tahap (Fasa 2) ---
+# --- API Kemajuan Tahap (Fasa 2 & Reset Fasa 4b2) ---
 
 func set_current_level_id(level_id: int) -> void:
 	current_level_id = maxi(1, level_id)
@@ -506,6 +506,44 @@ func record_level_result(level_id: int, earned_stars: int, cmd_count: int, clean
 		"best_stars": final_stars,
 		"new_best": final_stars > prev_stars,
 		"new_trophies": newly_unlocked
+	}
+
+func reset_active_level_progress() -> Dictionary:
+	var progress_keys: Array[String] = [
+		"levels_completed",
+		"total_stars",
+		"perfect_runs",
+		"best_streak"
+	]
+
+	level_progress.clear()
+	current_streak = 0
+	current_level_id = 1
+	for stat_k: String in progress_keys:
+		stats[stat_k] = 0
+
+	var to_remove: Array[String] = []
+	var trophy_list: Array[Dictionary] = TrophyData.get_all()
+	for t: Dictionary in trophy_list:
+		var t_id: String = str(t.get("id", ""))
+		var target_key: String = str(t.get("target_key", ""))
+		if progress_keys.has(target_key) and unlocked_trophies.has(t_id):
+			to_remove.append(t_id)
+
+	for rem_id: String in to_remove:
+		unlocked_trophies.erase(rem_id)
+
+	save_profile()
+	profile_changed.emit()
+	accounts_changed.emit()
+
+	var msg: String = "Kemajuan tahap bagi '%s' telah ditetapkan semula." % player_name
+	if to_remove.size() > 0:
+		msg = "Kemajuan tahap '%s' di-reset (%d trofi kemajuan dikunci semula)." % [player_name, to_remove.size()]
+	return {
+		"ok": true,
+		"removed_trophies": to_remove.size(),
+		"message": msg
 	}
 
 # --- API Profil & Trofi Aktif ---

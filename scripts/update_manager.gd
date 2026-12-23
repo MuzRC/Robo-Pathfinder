@@ -33,6 +33,7 @@ var patch_ready_to_restart: bool = false
 var pending_patch_version: int = 0
 var apk_ready_install: bool = false
 var apk_permission_required: bool = false
+var last_sha256_verified: bool = false
 
 var latest_result: Dictionary = {}
 
@@ -41,6 +42,7 @@ var _dl_http: HTTPRequest = null
 var _native_plugin: Object = null
 var _silent_check: bool = false
 var _expected_pck_size: int = 0
+var _expected_pck_sha256: String = ""
 var _target_patch_version: int = 0
 var _poll_timer: float = 0.0
 var _speed_timer: float = 0.0
@@ -102,7 +104,6 @@ func _setup_native_plugin() -> void:
 			if v_code > 0:
 				local_apk_code = v_code
 
-	# Re-verify patch cleanup if real PackageManager versionCode moved ahead
 	if patch_active or FileAccess.file_exists(PATCH_PATH):
 		var st: Dictionary = _read_state()
 		var saved_base: int = int(st.get("base_apk_code", -1))
@@ -114,6 +115,7 @@ func _setup_native_plugin() -> void:
 				"base_apk_code": local_apk_code,
 				"base_apk_version": local_apk_version_name,
 				"patch_version": 0,
+				"patch_sha256": "",
 				"boot_pending": false,
 				"last_error": ""
 			})
@@ -135,6 +137,9 @@ func _sync_native_state() -> void:
 	var has_pending_apk: bool = bool(st.get("has_pending_apk", false))
 	var pending_code: int = int(st.get("pending_apk_code", 0))
 	var can_install: bool = bool(st.get("can_install", true))
+
+	if st.has("sha256_verified"):
+		last_sha256_verified = bool(st.get("sha256_verified", false))
 
 	if native_dl:
 		is_downloading = true
@@ -180,6 +185,11 @@ func _process(delta: float) -> void:
 func has_native_updater() -> bool:
 	return _native_plugin != null
 
+func can_request_package_installs() -> bool:
+	if has_native_updater() and _native_plugin.has_method("canRequestPackageInstalls"):
+		return bool(_native_plugin.call("canRequestPackageInstalls"))
+	return false
+
 func get_effective_patch_code() -> int:
 	return maxi(local_apk_code, loaded_patch_version)
 
@@ -187,6 +197,68 @@ func get_installed_version_summary() -> String:
 	if patch_active and loaded_patch_version > 0:
 		return "v%s (Patch #%d)" % [local_apk_version_name, loaded_patch_version]
 	return "v%s" % local_apk_version_name
+
+func get_cache_info() -> Dictionary:
+	var patch_bytes: int = _get_file_size(PATCH_PATH)
+	var tmp_bytes: int = _get_file_size(PATCH_TMP_PATH)
+	return {
+		"patch_exists": FileAccess.file_exists(PATCH_PATH),
+		"patch_bytes": patch_bytes,
+		"patch_active": patch_active,
+		"patch_version": loaded_patch_version,
+		"tmp_exists": FileAccess.file_exists(PATCH_TMP_PATH),
+		"tmp_bytes": tmp_bytes,
+		"total_bytes": patch_bytes + tmp_bytes,
+		"has_native": has_native_updater(),
+		"has_pending_apk": apk_ready_install,
+		"last_error": last_patch_error
+	}
+
+func clear_update_cache() -> Dictionary:
+	if is_downloading:
+		return {
+			"ok": false,
+			"freed_bytes": 0,
+			"needs_restart": false,
+			"message": "Tidak dapat memadam cache semasa muat turun sedang berjalan."
+		}
+
+	var freed: int = _get_file_size(PATCH_PATH) + _get_file_size(PATCH_TMP_PATH)
+	var had_active_patch: bool = patch_active
+
+	_remove_file_if_exists(PATCH_PATH)
+	_remove_file_if_exists(PATCH_TMP_PATH)
+
+	_save_state({
+		"base_apk_code": local_apk_code,
+		"base_apk_version": local_apk_version_name,
+		"patch_version": 0,
+		"patch_sha256": "",
+		"boot_pending": false,
+		"last_error": ""
+	})
+
+	loaded_patch_version = 0
+	pending_patch_version = 0
+	patch_ready_to_restart = false
+	last_sha256_verified = false
+	last_patch_error = ""
+
+	if has_native_updater() and _native_plugin.has_method("cleanOldApks"):
+		_native_plugin.call("cleanOldApks")
+
+	var msg: String = "Cache kemas kini dibersihkan."
+	if freed > 0:
+		msg = "Cache patch (%s) & APK lama dibersihkan." % format_bytes(freed)
+	if had_active_patch:
+		msg += " Tutup & buka semula aplikasi untuk kembali ke fail APK asal."
+
+	return {
+		"ok": true,
+		"freed_bytes": freed,
+		"needs_restart": had_active_patch,
+		"message": msg
+	}
 
 func get_download_snapshot() -> Dictionary:
 	var pct: float = -1.0
@@ -200,8 +272,22 @@ func get_download_snapshot() -> Dictionary:
 		"percent": pct,
 		"speed_bps": _last_speed_bps,
 		"apk_ready_install": apk_ready_install,
-		"apk_permission_required": apk_permission_required
+		"apk_permission_required": apk_permission_required,
+		"sha256_verified": last_sha256_verified
 	}
+
+func normalize_sha256(raw_hash: String) -> String:
+	return raw_hash.strip_edges().to_lower()
+
+func is_valid_sha256(raw_hash: String) -> bool:
+	var h: String = normalize_sha256(raw_hash)
+	if h.length() != 64:
+		return false
+	for i: int in range(64):
+		var c: String = h.substr(i, 1)
+		if not ("0123456789abcdef".contains(c)):
+			return false
+	return true
 
 func check_for_updates(silent: bool = false) -> void:
 	if is_downloading:
@@ -226,7 +312,7 @@ func check_for_updates(silent: bool = false) -> void:
 	var cache_bust: String = "%s?t=%d" % [REMOTE_VERSION_URL, int(Time.get_unix_time_from_system())]
 	var headers: PackedStringArray = PackedStringArray([
 		"Cache-Control: no-cache",
-		"User-Agent: RoboPathfinder-Updater/1.0"
+		"User-Agent: RoboPathfinder-Updater/1.1"
 	])
 	var err: int = _check_http.request(cache_bust, headers)
 	if err != OK:
@@ -251,6 +337,7 @@ func start_patch_download() -> bool:
 	var pck_url: String = str(latest_result.get("pck_url", "")).strip_edges()
 	var patch_ver: int = int(latest_result.get("remote_patch_code", 0))
 	var pck_size: int = int(latest_result.get("pck_size", 0))
+	var pck_sha256: String = normalize_sha256(str(latest_result.get("pck_sha256", "")))
 
 	if not is_valid_https_url(pck_url):
 		var bad_msg: String = "Pautan patch .pck tidak sah atau tidak selamat."
@@ -258,11 +345,19 @@ func start_patch_download() -> bool:
 		download_finished.emit(false, "patch", bad_msg)
 		return false
 
+	if pck_sha256 != "" and not is_valid_sha256(pck_sha256):
+		var bad_sha_msg: String = "Format hash SHA-256 patch dalam version.json tidak sah."
+		state_message.emit(bad_sha_msg)
+		download_finished.emit(false, "patch", bad_sha_msg)
+		return false
+
 	_ensure_update_dir()
 	_remove_file_if_exists(PATCH_TMP_PATH)
 
 	_expected_pck_size = pck_size
+	_expected_pck_sha256 = pck_sha256
 	_target_patch_version = patch_ver
+	last_sha256_verified = false
 	_poll_timer = 0.0
 	_speed_timer = 0.0
 	_last_sample_bytes = 0
@@ -272,7 +367,7 @@ func start_patch_download() -> bool:
 
 	_dl_http.download_file = PATCH_TMP_PATH
 	var headers: PackedStringArray = PackedStringArray([
-		"User-Agent: RoboPathfinder-Updater/1.0"
+		"User-Agent: RoboPathfinder-Updater/1.1"
 	])
 	var err: int = _dl_http.request(pck_url, headers)
 	if err != OK:
@@ -300,6 +395,7 @@ func cancel_download() -> void:
 		_remove_file_if_exists(PATCH_TMP_PATH)
 	is_downloading = false
 	download_mode = ""
+	_expected_pck_sha256 = ""
 	_last_speed_bps = 0.0
 	download_finished.emit(false, "patch", "Muat turun dibatalkan.")
 
@@ -311,18 +407,23 @@ func start_apk_update() -> Dictionary:
 	var apk_name: String = str(latest_result.get("remote_apk_name", "")).strip_edges()
 	var apk_size: int = int(latest_result.get("apk_size", 0))
 	var apk_code: int = int(latest_result.get("remote_apk_code", 0))
+	var apk_sha256: String = normalize_sha256(str(latest_result.get("apk_sha256", "")))
 
 	if not is_valid_https_url(apk_url):
 		return {"ok": false, "mode": "error", "message": "Pautan APK tidak sah atau tidak tersedia."}
+
+	if apk_sha256 != "" and not is_valid_sha256(apk_sha256):
+		return {"ok": false, "mode": "error", "message": "Format hash SHA-256 APK dalam version.json tidak sah."}
 
 	if has_native_updater():
 		var file_name: String = "RoboPathfinder-v%s-signed.apk" % (apk_name if apk_name != "" else "latest")
 		_last_downloaded_bytes = 0
 		_last_total_bytes = apk_size
 		_last_speed_bps = 0.0
+		last_sha256_verified = false
 		apk_ready_install = false
 		apk_permission_required = false
-		var started: bool = bool(_native_plugin.call("startApkUpdate", apk_url, file_name, str(apk_size), str(apk_code)))
+		var started: bool = bool(_native_plugin.call("startApkUpdate", apk_url, file_name, str(apk_size), str(apk_code), apk_sha256))
 		if started:
 			is_downloading = true
 			download_mode = "apk"
@@ -330,11 +431,10 @@ func start_apk_update() -> Dictionary:
 			return {
 				"ok": true,
 				"mode": "native",
-				"message": "Muat turun APK latar belakang bermula. Terus berjalan walaupun skrin padam & auto-install apabila siap."
+				"message": "Muat turun APK latar belakang bermula. Terus berjalan walaupun skrin padam, disahkan SHA-256 & auto-install apabila siap."
 			}
 		return {"ok": false, "mode": "error", "message": "Gagal memulakan servis muat turun latar belakang."}
 
-	# Sandaran jika dijalankan di PC / APK lama tanpa plugin RoboUpdater
 	var shell_err: int = OS.shell_open(apk_url)
 	if shell_err == OK:
 		return {
@@ -388,7 +488,7 @@ func parse_version_to_code(ver_str: String) -> int:
 
 static func format_bytes(num_bytes: int) -> String:
 	if num_bytes <= 0:
-		return "Saiz tidak diketahui"
+		return "0 B"
 	if num_bytes < 1024:
 		return "%d B" % num_bytes
 	if num_bytes < 1048576:
@@ -422,12 +522,13 @@ func _on_native_updater_event(payload_json: String) -> void:
 		"verifying":
 			is_downloading = true
 			download_mode = "apk"
-			state_message.emit(msg if msg != "" else "Mengesahkan integriti fail APK...")
+			state_message.emit(msg if msg != "" else "Mengesahkan integriti & SHA-256 fail APK...")
 		"permission_needed":
 			is_downloading = false
 			download_mode = ""
 			apk_ready_install = true
 			apk_permission_required = true
+			last_sha256_verified = bool(data.get("sha256_verified", last_sha256_verified))
 			install_permission_needed.emit(msg)
 			download_finished.emit(false, "apk_permission", msg)
 		"installing":
@@ -441,6 +542,7 @@ func _on_native_updater_event(payload_json: String) -> void:
 			download_mode = ""
 			apk_ready_install = true
 			apk_permission_required = false
+			last_sha256_verified = bool(data.get("sha256_verified", false))
 			apk_ready_to_install.emit(msg if msg != "" else "APK siap dipasang!")
 			download_finished.emit(true, "apk", msg)
 		"completed":
@@ -448,6 +550,7 @@ func _on_native_updater_event(payload_json: String) -> void:
 			download_mode = ""
 			apk_ready_install = true
 			apk_permission_required = false
+			last_sha256_verified = bool(data.get("sha256_verified", false))
 			download_progress.emit(_last_total_bytes, _last_total_bytes, 100.0, _last_speed_bps)
 			download_finished.emit(true, "apk", msg)
 		"cancelled":
@@ -511,9 +614,11 @@ func _on_check_request_completed(result: int, response_code: int, _headers: Pack
 	var remote_latest: String = str(remote.get("latestVersion", remote_apk_name)).strip_edges()
 	var apk_url: String = str(remote.get("apkUrl", remote.get("downloadUrl", ""))).strip_edges()
 	var apk_size: int = int(remote.get("size", 0))
+	var apk_sha256: String = normalize_sha256(str(remote.get("apkSha256", "")))
 	var remote_patch_code: int = int(remote.get("patchVersion", 0))
 	var pck_url: String = str(remote.get("pckUrl", "")).strip_edges()
 	var pck_size: int = int(remote.get("pckSize", 0))
+	var pck_sha256: String = normalize_sha256(str(remote.get("pckSha256", "")))
 	var release_notes: String = str(remote.get("releaseNotes", "")).strip_edges()
 	var updated_at: String = str(remote.get("updatedAt", "")).strip_edges()
 
@@ -541,9 +646,11 @@ func _on_check_request_completed(result: int, response_code: int, _headers: Pack
 		"remote_latest": remote_latest,
 		"apk_url": apk_url,
 		"apk_size": apk_size,
+		"apk_sha256": apk_sha256,
 		"remote_patch_code": remote_patch_code,
 		"pck_url": pck_url,
 		"pck_size": pck_size,
+		"pck_sha256": pck_sha256,
 		"release_notes": release_notes if release_notes != "" else "Penambahbaikan kestabilan dan prestasi permainan.",
 		"updated_at": updated_at
 	}
@@ -558,6 +665,7 @@ func _on_download_request_completed(result: int, response_code: int, _headers: P
 
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
 		_remove_file_if_exists(PATCH_TMP_PATH)
+		_expected_pck_sha256 = ""
 		var fail_msg: String = "Muat turun patch gagal (HTTP %d)." % response_code
 		if result == HTTPRequest.RESULT_TIMEOUT:
 			fail_msg = "Muat turun patch tamat masa. Sila cuba lagi."
@@ -568,8 +676,20 @@ func _on_download_request_completed(result: int, response_code: int, _headers: P
 
 	if not _is_valid_pck_file(PATCH_TMP_PATH, _expected_pck_size):
 		_remove_file_if_exists(PATCH_TMP_PATH)
+		_expected_pck_sha256 = ""
 		download_finished.emit(false, "patch", "Fail patch yang dimuat turun tidak lengkap atau rosak.")
 		return
+
+	state_message.emit("Mengesahkan integriti SHA-256 patch .pck...")
+	var actual_sha: String = normalize_sha256(FileAccess.get_sha256(PATCH_TMP_PATH))
+	var sha_verified: bool = false
+	if _expected_pck_sha256 != "":
+		if actual_sha == "" or actual_sha != _expected_pck_sha256:
+			_remove_file_if_exists(PATCH_TMP_PATH)
+			_expected_pck_sha256 = ""
+			download_finished.emit(false, "patch", "Pengesahan SHA-256 patch gagal! Fail dipadam demi keselamatan.")
+			return
+		sha_verified = true
 
 	_remove_file_if_exists(PATCH_PATH)
 	var abs_tmp: String = ProjectSettings.globalize_path(PATCH_TMP_PATH)
@@ -577,25 +697,32 @@ func _on_download_request_completed(result: int, response_code: int, _headers: P
 	var rename_err: int = DirAccess.rename_absolute(abs_tmp, abs_dst)
 	if rename_err != OK:
 		_remove_file_if_exists(PATCH_TMP_PATH)
+		_expected_pck_sha256 = ""
 		download_finished.emit(false, "patch", "Gagal menyimpan fail patch ke storan (kod %d)." % rename_err)
 		return
 
 	loaded_patch_version = _target_patch_version
 	pending_patch_version = _target_patch_version
 	patch_ready_to_restart = true
+	last_sha256_verified = sha_verified
 	last_patch_error = ""
+	_expected_pck_sha256 = ""
 
 	var new_state: Dictionary = {
 		"base_apk_code": local_apk_code,
 		"base_apk_version": local_apk_version_name,
 		"patch_version": _target_patch_version,
+		"patch_sha256": actual_sha,
 		"boot_pending": false,
 		"last_error": ""
 	}
 	_save_state(new_state)
 
 	download_progress.emit(_last_total_bytes, _last_total_bytes, 100.0, _last_speed_bps)
-	download_finished.emit(true, "patch", "Patch #%d siap dimuat turun! Tutup dan buka semula aplikasi untuk mengaktifkannya." % _target_patch_version)
+	var ok_msg: String = "Patch #%d disahkan (SHA-256 ✓)! Tutup dan buka semula aplikasi untuk mengaktifkannya." % _target_patch_version
+	if not sha_verified:
+		ok_msg = "Patch #%d siap dimuat turun! Tutup dan buka semula aplikasi untuk mengaktifkannya." % _target_patch_version
+	download_finished.emit(true, "patch", ok_msg)
 
 # --- Pengurusan Patch Permulaan & Keselamatan ---
 
@@ -612,6 +739,7 @@ func _load_saved_patch_at_boot() -> void:
 			"base_apk_code": local_apk_code,
 			"base_apk_version": local_apk_version_name,
 			"patch_version": 0,
+			"patch_sha256": "",
 			"boot_pending": false,
 			"last_error": ""
 		})
@@ -624,6 +752,7 @@ func _load_saved_patch_at_boot() -> void:
 			"base_apk_code": local_apk_code,
 			"base_apk_version": local_apk_version_name,
 			"patch_version": 0,
+			"patch_sha256": "",
 			"boot_pending": false,
 			"last_error": last_patch_error
 		})
@@ -635,10 +764,27 @@ func _load_saved_patch_at_boot() -> void:
 			"base_apk_code": local_apk_code,
 			"base_apk_version": local_apk_version_name,
 			"patch_version": 0,
+			"patch_sha256": "",
 			"boot_pending": false,
 			"last_error": ""
 		})
 		return
+
+	var saved_sha: String = normalize_sha256(str(state.get("patch_sha256", "")))
+	if saved_sha != "" and is_valid_sha256(saved_sha):
+		var actual_boot_sha: String = normalize_sha256(FileAccess.get_sha256(PATCH_PATH))
+		if actual_boot_sha == "" or actual_boot_sha != saved_sha:
+			_remove_file_if_exists(PATCH_PATH)
+			last_patch_error = "Integriti SHA-256 patch rosak dan telah dipulihkan ke versi asal."
+			_save_state({
+				"base_apk_code": local_apk_code,
+				"base_apk_version": local_apk_version_name,
+				"patch_version": 0,
+				"patch_sha256": "",
+				"boot_pending": false,
+				"last_error": last_patch_error
+			})
+			return
 
 	state["boot_pending"] = true
 	_save_state(state)
@@ -654,6 +800,7 @@ func _load_saved_patch_at_boot() -> void:
 			"base_apk_code": local_apk_code,
 			"base_apk_version": local_apk_version_name,
 			"patch_version": 0,
+			"patch_sha256": "",
 			"boot_pending": false,
 			"last_error": last_patch_error
 		})
@@ -684,6 +831,16 @@ func _is_valid_pck_file(path: String, expected_size: int) -> bool:
 	if magic.size() < 4:
 		return false
 	return magic[0] == 71 and magic[1] == 68 and magic[2] == 80 and magic[3] == 67
+
+func _get_file_size(path: String) -> int:
+	if not FileAccess.file_exists(path):
+		return 0
+	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return 0
+	var sz: int = f.get_length()
+	f.close()
+	return maxi(0, sz)
 
 func _ensure_update_dir() -> void:
 	var abs_dir: String = ProjectSettings.globalize_path(UPDATE_DIR)
