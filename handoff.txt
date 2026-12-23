@@ -40,10 +40,11 @@ STATUS KERJA
 - Menetapkan hala tuju projek ke Godot 4.6.
 - Menyediakan fail handoff.txt awal beserta arahan tetap projek.
 - Menjana workflow CI/CD GitHub Actions (.github/workflows/build-apk.yml) khusus untuk Robo Pathfinder tanpa windows_exe, dengan VERSION_OFFSET=0.
-- Fasa 1 (Skrin Mula): Menjana semula pakej robo_pathfinder_fasa1_skrin_mula.zip mengandungi project.godot, export_presets.cfg, version.json, icon.svg, scenes/main_menu.tscn, dan scripts/main_menu.gd (termasuk butang MULA BERMAIN, PILIH TAHAP, SEMAK KEMAS KINI, dan KELUAR).
+- Fasa 1 (Skrin Mula): Menjana project.godot, export_presets.cfg, version.json, icon.svg, scenes/main_menu.tscn, dan scripts/main_menu.gd.
+- Membaiki ralat sintaks YAML baris 126 dalam .github/workflows/build-apk.yml (aksara escape \n terpecah baris) dan mengesahkan semua 4 blok Python serta inden YAML lulus semakan.
 
 [SEDANG DILAKSANAKAN]
-- Muat naik & push fail Fasa 1 (Skrin Mula) ke repositori melalui Termux untuk ujian build APK pertama.
+- Push pembetulan .github/workflows/build-apk.yml dan ujian build APK pertama Fasa 1 di GitHub Actions.
 
 [DALAM PERANCANGAN]
 - Fasa 2: Logik permainan pathfinding 3D isometrik (grid, tahap dalam levels.json, robot, kamera, UI kawalan arahan) dan skrin pilih tahap.
@@ -59,17 +60,17 @@ SEMAKAN CIRI KEMAS KINI MANUAL (ARAHAN #8)
 ================================================================
 REKOD STRUKTUR FAIL
 ================================================================
-[DITAMBAH / DIJANA — PAKEJ: robo_pathfinder_fasa1_skrin_mula.zip]
-- project.godot           (Baru: konfigurasi teras Godot 4.6, skrin utama main_menu.tscn)
-- export_presets.cfg      (Baru: preset Android & AndroidPatch dengan kebenaran auto-update)
-- version.json            (Baru: metadata versi awal v1.0.0)
-- icon.svg                (Baru: ikon aplikasi Robo Pathfinder)
-- scenes/main_menu.tscn   (Baru: paparan skrin mula responsif mod gelap)
-- scripts/main_menu.gd    (Baru: skrip kawalan butang & animasi ringan ikon robot)
-- handoff.txt             (Dikemas kini: rekod Fasa 1 & semakan ciri kemas kini)
+[DIUBAH / DIBAIKI — PAKEJ: robo_pathfinder_fix_yml.zip]
+- .github/workflows/build-apk.yml  (Dibaiki: ralat sintaks YAML baris 126 akibat aksara newline tidak di-escape)
+- handoff.txt                      (Dikemas kini: rekod pembaikan workflow YAML)
 
 [FAIL SEDIA ADA — TIDAK DIUBAH]
-- .github/workflows/build-apk.yml
+- project.godot
+- export_presets.cfg
+- version.json
+- icon.svg
+- scenes/main_menu.tscn
+- scripts/main_menu.gd
 
 ================================================================
 ARAHAN GIT CLONE (RUJUKAN)

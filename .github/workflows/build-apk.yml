@@ -122,15 +122,10 @@ jobs:
           except Exception:
               changed_files_stat = ""
 
-          raw_logs = "
-".join(filtered_commits) if filtered_commits else "- Penambahbaikan tahap teka-teki, animasi robot 3D, dan kawalan permainan Robo Pathfinder."
-          context_block = f"Log commit:
-{raw_logs}"
+          raw_logs = "\n".join(filtered_commits) if filtered_commits else "- Penambahbaikan tahap teka-teki, animasi robot 3D, dan kawalan permainan Robo Pathfinder."
+          context_block = f"Log commit:\n{raw_logs}"
           if changed_files_stat:
-              context_block += f"
-
-Ringkasan fail yang diubah:
-{changed_files_stat}"
+              context_block += f"\n\nRingkasan fail yang diubah:\n{changed_files_stat}"
 
           ai_summary = ""
           if api_key:
@@ -142,23 +137,14 @@ Ringkasan fail yang diubah:
                       mode_label = "keluaran APK penuh"
                   prompt = (
                       f"Tukarkan perubahan berikut kepada nota kemas kini game teka-teki pathfinding robot 3D Robo Pathfinder v{app_ver} ({mode_label}) "
-                      "dalam Bahasa Melayu Malaysia yang ringkas, mesra pemain, dan tepat.
-"
-                      "Syarat wajib:
-"
-                      "- Guna bullet point (- ).
-"
-                      "- Jangan sebut nombor versi lama atau nombor build.
-"
-                      "- Buang istilah teknikal pengaturcaraan, nama fail kod, atau hash commit.
-"
-                      "- Jika mesej commit terlalu umum, rujuk ringkasan fail yang diubah untuk menerangkan ciri atau pembaikan sebenar.
-"
-                      "- Fokus kepada apa yang pemain nampak atau rasai semasa bermain teka-teki robot.
-"
-                      "- Terus beri senarai bullet point tanpa ayat pengenalan atau penutup.
-
-"
+                      "dalam Bahasa Melayu Malaysia yang ringkas, mesra pemain, dan tepat.\n"
+                      "Syarat wajib:\n"
+                      "- Guna bullet point (- ).\n"
+                      "- Jangan sebut nombor versi lama atau nombor build.\n"
+                      "- Buang istilah teknikal pengaturcaraan, nama fail kod, atau hash commit.\n"
+                      "- Jika mesej commit terlalu umum, rujuk ringkasan fail yang diubah untuk menerangkan ciri atau pembaikan sebenar.\n"
+                      "- Fokus kepada apa yang pemain nampak atau rasai semasa bermain teka-teki robot.\n"
+                      "- Terus beri senarai bullet point tanpa ayat pengenalan atau penutup.\n\n"
                       f"{context_block}"
                   )
                   payload = json.dumps({
