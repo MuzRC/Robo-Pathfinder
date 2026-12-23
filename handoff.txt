@@ -23,12 +23,12 @@ MAKLUMAT REPOSITORI & SECRETS
 - GitHub Repo: MuzRC/Robo-Pathfinder
 - Branch Utama: main
 - Enjin: Godot 4.6 (dinamik)
-- Versi APK Terkini Diuji di Telefon: v1.0.5 (sebelum Fasa 1b/1c/2)
-- Mod Build Aktif: full_apk, pck_patch (windows_exe dibuang)
+- Versi APK Terkini Diuji di Telefon: v1.0.5 (sebelum Fasa 1b/1c/2/3a/3b)
+- Mod Build Aktif: full_apk (Gradle build + plugin natif RoboUpdater), pck_patch (windows_exe dibuang)
 - Auto-Trigger Push: AKTIF (Pilihan 1 — Gabungan tag & auto-detect fail)
   * Tag [full] / [full_apk] -> full_apk
   * Tag [patch] / [pck] / [pck_patch] -> pck_patch
-  * Tanpa tag -> full_apk jika fail teras berubah (project.godot, export_presets.cfg, icon.svg, .github/workflows/build-apk.yml, android/*, addons/*, *.gradle, AndroidManifest.xml); selain itu pck_patch
+  * Tanpa tag -> full_apk jika fail teras berubah (project.godot, export_presets.cfg, icon.svg, .github/workflows/build-apk.yml, android/*, addons/*, native_android/*, ci/*, *.gradle, AndroidManifest.xml); selain itu pck_patch
   * Diabaikan -> version.json, handoff.txt, README.md, *.md, [skip ci], github-actions[bot]
   * Manual (workflow_dispatch) -> dikekalkan
   * Concurrency -> aktif (cancel-in-progress: false) elak race condition pada version.json
@@ -49,59 +49,73 @@ STATUS KERJA
 - Menyediakan fail handoff.txt awal beserta arahan tetap projek.
 - Menjana dan membaiki workflow CI/CD GitHub Actions (.github/workflows/build-apk.yml) khusus untuk Robo Pathfinder tanpa windows_exe, dengan VERSION_OFFSET=0.
 - Fasa 1 (Skrin Mula): Berjaya dibina dan diuji pada telefon sebenar (APK v1.0.5).
-- Fasa 1b (Profil, Avatar & Bilik Trophy): Menjana autoload PlayerProfile, 8 avatar SVG, 10 trofi SVG, skrin Profil Pemain, skrin Bilik Trophy, dan kemas kini Skrin Mula.
+- Fasa 1b (Profil, Avatar & Bilik Trophy): Autoload PlayerProfile, 8 avatar SVG, 10 trofi SVG, skrin Profil Pemain, skrin Bilik Trophy, dan kemas kini Skrin Mula.
 - Naik taraf workflow CI/CD kepada Auto-Trigger Gabungan (Pilihan 1).
-- Fasa 1c (Fungsi Switch Akaun): Multi-akaun tempatan (user://accounts_data.json, maks. 8 akaun), skrin Akaun Pemain (cipta/tukar/padam), bar pintasan Edit Profil & Tukar Akaun di Skrin Mula dan Skrin Profil.
-- Fasa 2 (Permainan Pathfinding 3D Isometrik & 15 Tahap):
-  * Menjana data/levels.json mengandungi 15 tahap merentas 3 zon (Zon 1: Asas 5×5, Zon 2: Suis & Pintu 6×6, Zon 3: Cabaran Master + P1 7×7) — semua disahkan boleh diselesaikan melalui penyelesai BFS dan kompresi P1.
-  * Menjana scripts/level_repository.gd untuk memuatkan, menapis zon, mengira bintang, dan mengurus urutan tahap.
-  * Menjana scripts/sound_fx.gd untuk kesan bunyi prosedural 16-bit PCM (AudioStreamWAV) tanpa fail audio luaran + simpanan status senyap/bunyi.
-  * Menjana scripts/game_board_3d.gd (papan 3D isometrik prosedural, robot low-poly mengikut warna tema avatar aktif, penunjuk arah hadapan, bintang berpusing, portal, suis & pintu berkunci dua warna, animasi hop/pusing/bump/menang, letusan zarah 3D, kawalan kamera sentuh orbit & pinch zoom).
-  * Menjana scenes/level_select.tscn & scripts/level_select.gd (grid pilih tahap 15 tahap ikut 3 zon, bar kemajuan, kiraan bintang X/45, status berkunci/terbuka & rekod blok terbaik).
-  * Menjana scenes/game_screen.tscn & scripts/game_screen.gd (SubViewport 3D, barisan arahan HFlowContainer dengan tab MAIN & P1 untuk Zon 3, ketuk cip untuk padam, suis kelajuan 1×/2×, butang bunyi/kamera, modal kemenangan 3 bintang + notifikasi trofi baharu).
-  * Mengemas kini scripts/player_profile.gd dengan simpanan level_progress, current_streak & pengiraan automatik trofi kemajuan (first_step, zone1_clear, star_collector, logic_master, zone2_clear, speed_runner, grand_master) mengikut akaun aktif.
-  * Mengemas kini scripts/main_menu.gd untuk menyambung butang MULA BERMAIN (terus ke tahap seterusnya yang belum selesai) & PILIH TAHAP, serta memaparkan ringkasan kemajuan tahap & bintang.
-  * Mengemas kini export_presets.cfg preset Android dengan include_filter="*.json" supaya data/levels.json dibungkus rapi dalam APK penuh.
+- Fasa 1c (Fungsi Switch Akaun): Multi-akaun tempatan (user://accounts_data.json, maks. 8 akaun), skrin Akaun Pemain (cipta/tukar/padam), bar pintasan Edit Profil & Tukar Akaun.
+- Fasa 2 (Permainan Pathfinding 3D Isometrik & 15 Tahap): data/levels.json (15 tahap disahkan BFS merentas 3 zon), level_repository.gd, sound_fx.gd, game_board_3d.gd, level_select.tscn/.gd, game_screen.tscn/.gd, integrasi level_progress & trofi dalam player_profile.gd, include_filter="*.json" dalam export_presets.cfg.
+- Fasa 3a (Updater Asas, Semakan version.json & Patch .pck): Autoload UpdateManager, modal update_dialog.tscn/.gd, semakan version.json berulir (threaded), muat turun/pengesahan GDPC patch .pck, pengawal boot-loop & pendaftaran autoload di project.godot serta sambungan butang di main_menu.gd.
+- Fasa 3b (Plugin Natif Android RoboUpdater — Muat Turun Latar Belakang & Auto-Install Tanpa Freeze):
+  * Membina 4 kelas Java tulen (tanpa risiko konflik Kotlin Gradle): RoboUpdaterPlugin (Godot Plugin v2), ApkDownloadService (Foreground Service dataSync + PARTIAL_WAKE_LOCK + WifiLock + sokongan resume Range + redirect HTTPS terhad domain GitHub + notifikasi kemajuan/batal/siap), UpdaterBridge (pengesahan APK PK header & saiz, pembersihan APK lama, debounce anti-freeze 2.5s & delay UI 350ms sebelum Intent ACTION_VIEW), dan UpdaterFileProvider (subkelas FileProvider dengan authority unik).
+  * Membina res/xml/robo_updater_file_paths.xml untuk akses selamat content:// pada storan APK.
+  * Membina skrip CI ci/patch_android_build.py yang idempoten untuk mengesan struktur android/build, menyalin fail Java/XML, dan menyuntik kebenaran serta meta-data/service/provider ke AndroidManifest.xml secara automatik.
+  * Mengemas kini export_presets.cfg kepada gradle_build/use_gradle_build=true (min_sdk="24", export_format=0).
+  * Mengemas kini .github/workflows/build-apk.yml: tambah pengesanan native_android/ & ci/ sebagai full_apk, cache Gradle (actions/cache@v4), eksport GODOT_TEMPLATE_VER, dan langkah 4b menyahmampat android_source.zip + menjalankan ci/patch_android_build.py.
+  * Mengemas kini scripts/update_manager.gd (membaca versionName/versionCode sebenar dari PackageManager, menyambung event masa nyata RoboUpdater, mengendalikan status permission_needed / installing / ready_background / cancelled / error, & auto-cleanup patch/APK lapuk).
+  * Mengemas kini scripts/update_dialog.gd (bar kemajuan APK latar belakang, butang BENARKAN PASANG jika kebenaran sumber tidak diketahui belum aktif, & butang PASANG SEKARANG sebagai sandaran).
 
 [SEDANG DILAKSANAKAN]
-- Push fail robo_pathfinder_fasa2_gameplay.zip ke GitHub melalui Termux. Perubahan export_presets.cfg akan mencetuskan mod full_apk secara automatik di GitHub Actions.
+- Ekstrak & push Fasa 3a + Fasa 3b sekali jalan ke GitHub melalui Termux untuk membina APK penuh pertama yang lengkap dengan plugin natif RoboUpdater.
 
 [DALAM PERANCANGAN]
-- Fasa 3: Sistem kemas kini manual dalam aplikasi (butang SEMAK KEMAS KINI -> semak version.json di GitHub -> muat turun APK berterusan latar belakang walau skrin off + auto-install APK tanpa freeze + sokongan patch .pck).
+- Ujian lapangan APK penuh Fasa 3a + 3b di telefon realme 9i (semak muat turun dengan skrin off, kebenaran "Pasang aplikasi tidak diketahui", auto-install tanpa freeze, dan ujian kemas kini patch .pck).
+- Penambahbaikan lanjutan (pilihan masa depan): tambah tahap baharu (16-25) melalui patch .pck, semakan integriti SHA-256 pada APK/patch, atau ikon pelancar PNG penuh.
 
 ================================================================
 SEMAKAN CIRI KEMAS KINI MANUAL (ARAHAN #8)
 ================================================================
-- Butang "SEMAK KEMAS KINI" dikekalkan pada skrin mula (scenes/main_menu.tscn).
-- Kebenaran Android (internet, access_network_state, request_install_packages, wake_lock) kekal aktif dalam export_presets.cfg (hanya include_filter="*.json" ditambah pada preset Android).
-- Logik muat turun berterusan latar belakang (walau skrin off) & auto-install tanpa freeze masih belum dilaksanakan — dijadualkan pada Fasa 3.
+- Butang "SEMAK KEMAS KINI": AKTIF di scenes/main_menu.tscn -> membuka modal scenes/update_dialog.tscn.
+- Muat turun berterusan walau skrin off: AKTIF melalui ApkDownloadService (Foreground Service foregroundServiceType="dataSync" + PARTIAL_WAKE_LOCK + WifiLock + sokongan HTTP Range resume + notifikasi kemajuan dengan butang Batal).
+- Auto-install selepas muat turun: AKTIF melalui UpdaterFileProvider (content:// URI) + Intent ACTION_VIEW + semakan canRequestPackageInstalls(). Jika skrin off/app di latar belakang semasa muat turun siap, notifikasi berkeutamaan tinggi dipaparkan dan pemasangan dilancarkan automatik sejurus pengguna membuka semula aplikasi (onMainResume).
+- Pencegahan install freeze: Muat turun & pengesahan APK berjalan di thread latar belakang; pelancaran pemasang dijalankan di MainLooper selepas lengah 350ms tanpa memanggil System.exit/finish(); debounce 2.5s menghalang dua tetingkap pemasang serentak.
+- Kebenaran AndroidManifest.xml (disuntik oleh ci/patch_android_build.py): INTERNET, ACCESS_NETWORK_STATE, REQUEST_INSTALL_PACKAGES, WAKE_LOCK, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, POST_NOTIFICATIONS.
 
 ================================================================
 REKOD STRUKTUR FAIL
 ================================================================
-[DITAMBAH — PAKEJ: robo_pathfinder_fasa2_gameplay.zip]
-- data/levels.json             (Baru: 15 tahap disahkan BFS merentas 3 zon)
-- scripts/level_repository.gd  (Baru: pemuat & cache data tahap JSON)
-- scripts/sound_fx.gd          (Baru: penjana bunyi prosedural AudioStreamWAV + mute)
-- scripts/game_board_3d.gd     (Baru: enjin papan 3D isometrik, robot, suis, pintu & zarah)
-- scenes/level_select.tscn     (Baru: paparan pilih tahap 3 zon)
-- scripts/level_select.gd      (Baru: logik senarai tahap, bintang & kunci kemajuan)
-- scenes/game_screen.tscn      (Baru: skrin permainan 3D, barisan arahan & modal menang)
-- scripts/game_screen.gd       (Baru: enjin pelaksanaan MAIN/P1, sentuhan kamera, audio & skor)
+[DITAMBAH — PAKEJ: robo_pathfinder_fasa3b_native_updater.zip]
+- native_android/robo_updater/src/com/muzrc/robopathfinder/updater/UpdaterFileProvider.java  (Baru: subkelas FileProvider authority unik)
+- native_android/robo_updater/src/com/muzrc/robopathfinder/updater/UpdaterBridge.java        (Baru: bridge state, pengesahan APK, pembersihan & auto-install selamat)
+- native_android/robo_updater/src/com/muzrc/robopathfinder/updater/ApkDownloadService.java   (Baru: Foreground Service dataSync, WakeLock, resume & redirect HTTPS)
+- native_android/robo_updater/src/com/muzrc/robopathfinder/updater/RoboUpdaterPlugin.java    (Baru: Godot Plugin v2 singleton "RoboUpdater")
+- native_android/robo_updater/res/xml/robo_updater_file_paths.xml                            (Baru: laluan FileProvider content://)
+- ci/patch_android_build.py                                                                   (Baru: patcher idempoten android/build & AndroidManifest.xml untuk CI)
 
-[DIUBAH — PAKEJ: robo_pathfinder_fasa2_gameplay.zip]
-- export_presets.cfg           (Diubah: tambah include_filter="*.json" pada preset Android)
-- scripts/player_profile.gd    (Diubah: API level_progress, current_streak, rekod bintang & trofi kemajuan per akaun)
-- scripts/main_menu.gd         (Diubah: sambung MULA BERMAIN & PILIH TAHAP serta papar kemajuan)
-- handoff.txt                  (Dikemas kini: rekod Fasa 2 & struktur fail)
+[DIUBAH — PAKEJ: robo_pathfinder_fasa3b_native_updater.zip]
+- export_presets.cfg              (Diubah: aktifkan gradle_build/use_gradle_build=true, export_format=0, min_sdk="24")
+- .github/workflows/build-apk.yml (Diubah: auto-detect native_android/ & ci/, cache Gradle, eksport GODOT_TEMPLATE_VER & langkah 4b Android Build Template + patch)
+- scripts/update_manager.gd       (Diubah: integrasi penuh event/method native RoboUpdater + bacaan PackageManager)
+- scripts/update_dialog.gd        (Diubah: UI kemajuan APK latar belakang, kebenaran pasang & butang pasang sekarang)
+- handoff.txt                     (Dikemas kini: rekod Fasa 3b & semakan lengkap Arahan #8)
+
+[FAIL FASA 3a — MESTI DIEKSTRAK SEBELUM FASA 3b]
+- project.godot                   (dari robo_pathfinder_fasa3a_updater.zip)
+- scenes/update_dialog.tscn       (dari robo_pathfinder_fasa3a_updater.zip)
+- scripts/main_menu.gd            (dari robo_pathfinder_fasa3a_updater.zip)
 
 [FAIL SEDIA ADA — TIDAK DIUBAH]
-- .github/workflows/build-apk.yml
-- project.godot
 - version.json
 - icon.svg
+- data/levels.json
 - scripts/avatar_data.gd
 - scripts/trophy_data.gd
+- scripts/player_profile.gd
+- scripts/level_repository.gd
+- scripts/sound_fx.gd
+- scripts/game_board_3d.gd
+- scripts/level_select.gd
+- scenes/level_select.tscn
+- scripts/game_screen.gd
+- scenes/game_screen.tscn
 - scenes/main_menu.tscn
 - scripts/profile_screen.gd
 - scenes/profile_screen.tscn
@@ -111,8 +125,8 @@ REKOD STRUKTUR FAIL
 - scenes/account_screen.tscn
 
 [NOTA BUILD]
-- Pakej ini mengubah export_presets.cfg, maka auto-trigger GitHub Actions akan membina mod "full_apk" secara automatik selepas git push.
-- Untuk kemas kini tahap (data/levels.json) atau skrip/UI selepas ini, push biasa akan auto-trigger mod "pck_patch".
+- Ekstrak Fasa 3a DAHULU, kemudian Fasa 3b ke dalam ~/Robo-Pathfinder supaya semua fail baharu & terkini bergabung tepat.
+- Kerana project.godot, export_presets.cfg, native_android/, ci/ dan workflow berubah, gunakan tag [full] pada commit untuk membina satu APK penuh yang mengandungi semua ciri Fasa 3a + 3b.
 
 ================================================================
 ARAHAN GIT CLONE (RUJUKAN)

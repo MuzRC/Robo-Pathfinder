@@ -27,11 +27,9 @@ const LevelRepository = preload("res://scripts/level_repository.gd")
 
 var _bob_time: float = 0.0
 var _hero_base_y: float = 0.0
+var _update_dialog: ColorRect = null
 
 func _ready() -> void:
-	var app_ver: String = str(ProjectSettings.get_setting("application/config/version", "1.0.5"))
-	version_label.text = "v%s • MuzRC" % app_ver
-
 	if robot_card != null:
 		_hero_base_y = robot_card.position.y
 
@@ -51,7 +49,31 @@ func _ready() -> void:
 		if profile_node.has_signal("accounts_changed"):
 			profile_node.connect("accounts_changed", _refresh_profile_ui)
 
+	var updater: Node = get_node_or_null("/root/UpdateManager")
+	if updater != null:
+		if updater.has_signal("check_completed"):
+			updater.connect("check_completed", _on_update_check_completed)
+		var latest_var: Variant = updater.get("latest_result")
+		if latest_var is Dictionary and not (latest_var as Dictionary).is_empty():
+			_apply_update_badge(latest_var as Dictionary)
+		elif not bool(updater.get("has_checked_session")):
+			updater.call("check_for_updates", true)
+
+	_refresh_version_footer()
 	_refresh_profile_ui()
+
+func _exit_tree() -> void:
+	var updater: Node = get_node_or_null("/root/UpdateManager")
+	if updater != null and updater.is_connected("check_completed", _on_update_check_completed):
+		updater.disconnect("check_completed", _on_update_check_completed)
+
+func _refresh_version_footer() -> void:
+	var updater: Node = get_node_or_null("/root/UpdateManager")
+	if updater != null and updater.has_method("get_installed_version_summary"):
+		version_label.text = "%s • MuzRC" % str(updater.call("get_installed_version_summary"))
+	else:
+		var app_ver: String = str(ProjectSettings.get_setting("application/config/version", "1.0.5"))
+		version_label.text = "v%s • MuzRC" % app_ver
 
 func _refresh_profile_ui() -> void:
 	var profile_node: Node = get_node_or_null("/root/PlayerProfile")
@@ -93,6 +115,34 @@ func _refresh_profile_ui() -> void:
 
 	_apply_badge_border(robot_card, accent, 28, 4)
 	_apply_badge_border(mini_avatar_frame, accent, 18, 3)
+
+func _on_update_check_completed(result: Dictionary) -> void:
+	_apply_update_badge(result)
+
+func _apply_update_badge(result: Dictionary) -> void:
+	if not bool(result.get("ok", false)):
+		return
+	var status: String = str(result.get("status", "up_to_date"))
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.set_corner_radius_all(20)
+	sb.content_margin_top = 20.0
+	sb.content_margin_bottom = 20.0
+	sb.set_border_width_all(2)
+
+	if status == "apk_update" or status == "patch_update":
+		btn_update.text = "SEMAK KEMAS KINI • BAHARU!"
+		sb.bg_color = Color(0.086, 0.176, 0.286, 1.0)
+		sb.border_color = Color(0.204, 0.827, 0.600, 0.90)
+		btn_update.add_theme_color_override("font_color", Color(0.204, 0.827, 0.600, 1.0))
+	else:
+		btn_update.text = "SEMAK KEMAS KINI"
+		sb.bg_color = Color(0.117647, 0.160784, 0.231373, 1.0)
+		sb.border_color = Color(0.278431, 0.333333, 0.411765, 1.0)
+		btn_update.add_theme_color_override("font_color", Color(0.219608, 0.741176, 0.972549, 1.0))
+
+	btn_update.add_theme_stylebox_override("normal", sb)
+	btn_update.add_theme_stylebox_override("hover", sb)
+	btn_update.add_theme_stylebox_override("pressed", sb)
 
 func _apply_badge_border(panel: PanelContainer, border_col: Color, radius: int, width: int) -> void:
 	if panel == null:
@@ -138,7 +188,17 @@ func _on_trophy_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/trophy_room.tscn")
 
 func _on_update_pressed() -> void:
-	status_label.text = "Sistem kemas kini manual & auto-install akan disambung pada Fasa 3."
+	if _update_dialog == null or not is_instance_valid(_update_dialog):
+		var packed: Resource = ResourceLoader.load("res://scenes/update_dialog.tscn")
+		if packed is PackedScene:
+			var inst: Node = (packed as PackedScene).instantiate()
+			if inst is ColorRect:
+				_update_dialog = inst as ColorRect
+				add_child(_update_dialog)
+	if _update_dialog != null and _update_dialog.has_method("open_and_check"):
+		_update_dialog.call("open_and_check")
+	else:
+		status_label.text = "Gagal membuka dialog kemas kini."
 
 func _on_exit_pressed() -> void:
 	get_tree().quit()

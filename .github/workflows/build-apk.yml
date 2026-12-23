@@ -76,7 +76,7 @@ jobs:
               pl = p.lower()
               if p in ("project.godot", "export_presets.cfg", "icon.svg", ".github/workflows/build-apk.yml"):
                   return True
-              if pl.startswith("android/") or pl.startswith("addons/"):
+              if pl.startswith("android/") or pl.startswith("addons/") or pl.startswith("native_android/") or pl.startswith("ci/"):
                   return True
               if pl.endswith(".gradle") or pl.endswith(".gradle.kts") or pl.endswith("androidmanifest.xml"):
                   return True
@@ -366,6 +366,17 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
+      - name: 3b. Cache Gradle Dependencies (Mod full_apk)
+        if: steps.detect.outputs.should_build == 'true' && env.BUILD_MODE == 'full_apk'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-godot-${{ env.TARGET_GODOT_BRANCH }}-${{ hashFiles('native_android/**', 'ci/**', 'export_presets.cfg') }}
+          restore-keys: |
+            gradle-godot-${{ env.TARGET_GODOT_BRANCH }}-
+
       - name: 4. Pasang Godot Engine & Export Templates (Dinamik)
         if: steps.detect.outputs.should_build == 'true'
         env:
@@ -442,9 +453,33 @@ jobs:
           unzip -q /tmp/templates.tpz -d /tmp/godot_tpz
           TEMPLATE_VER=$(tr -d '\r\n' < /tmp/godot_tpz/templates/version.txt)
           echo "Template Version: $TEMPLATE_VER"
+          echo "GODOT_TEMPLATE_VER=$TEMPLATE_VER" >> "$GITHUB_ENV"
           mkdir -p "$HOME/.local/share/godot/export_templates/$TEMPLATE_VER"
           cp -r /tmp/godot_tpz/templates/* "$HOME/.local/share/godot/export_templates/$TEMPLATE_VER/"
           rm -rf /tmp/godot.zip /tmp/templates.tpz /tmp/godot_tpz
+
+      - name: 4b. Sediakan Android Build Template & Plugin RoboUpdater (Mod full_apk)
+        if: steps.detect.outputs.should_build == 'true' && env.BUILD_MODE == 'full_apk'
+        run: |
+          set -euo pipefail
+          TPL_DIR="$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_VER"
+          if [ ! -f "$TPL_DIR/android_source.zip" ]; then
+            echo "ERROR: android_source.zip tidak ditemui dalam $TPL_DIR"
+            ls -la "$TPL_DIR"
+            exit 1
+          fi
+
+          rm -rf android/build
+          mkdir -p android/build
+          unzip -q "$TPL_DIR/android_source.zip" -d android/build
+          printf '%s' "$GODOT_TEMPLATE_VER" > android/.build_version
+
+          if [ -f "android/build/gradlew" ]; then
+            chmod +x android/build/gradlew
+          fi
+
+          python3 ci/patch_android_build.py android/build
+          echo "Android Build Template & Plugin RoboUpdater siap untuk Godot $GODOT_TEMPLATE_VER."
 
       - name: 5. Kemas Kini Versi & Tetapan Editor Godot
         if: steps.detect.outputs.should_build == 'true'
