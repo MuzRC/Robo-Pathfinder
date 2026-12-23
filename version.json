@@ -1,15 +1,15 @@
 {
   "versionCode": 9,
   "versionName": "1.0.9",
-  "latestVersion": "1.0.9",
+  "latestVersion": "1.0.11",
   "apkVersionCode": 9,
   "apkVersionName": "1.0.9",
   "apkUrl": "https://github.com/MuzRC/Robo-Pathfinder/releases/download/v1.0.9/RoboPathfinder-v1.0.9-signed.apk",
   "downloadUrl": "https://github.com/MuzRC/Robo-Pathfinder/releases/download/v1.0.9/RoboPathfinder-v1.0.9-signed.apk",
   "size": 26038504,
-  "patchVersion": 9,
-  "pckUrl": "",
-  "pckSize": 0,
-  "releaseNotes": "- Naik taraf workflow auto-trigger build gabungan dan kemas kini handoff.txt",
+  "patchVersion": 11,
+  "pckUrl": "https://github.com/MuzRC/Robo-Pathfinder/releases/download/patch-v1.0.11/RoboPathfinder-patch-v1.0.11.pck",
+  "pckSize": 96244,
+  "releaseNotes": "- Fasa 1c: Tambah fungsi switch akaun, cipta dan padam akaun pemain",
   "updatedAt": "2026-12-23"
 }
