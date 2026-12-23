@@ -1,17 +1,17 @@
 {
   "versionCode": 17,
   "versionName": "1.0.17",
-  "latestVersion": "1.0.19",
+  "latestVersion": "1.0.21",
   "apkVersionCode": 17,
   "apkVersionName": "1.0.17",
   "apkUrl": "https://github.com/MuzRC/Robo-Pathfinder/releases/download/v1.0.17/RoboPathfinder-v1.0.17-signed.apk",
   "downloadUrl": "https://github.com/MuzRC/Robo-Pathfinder/releases/download/v1.0.17/RoboPathfinder-v1.0.17-signed.apk",
   "size": 74311118,
   "apkSha256": "196ba77691b52f40708ffc0b2b57a54d2cdd6781d573bb257de9ae22e70ecdc9",
-  "patchVersion": 19,
-  "pckUrl": "https://github.com/MuzRC/Robo-Pathfinder/releases/download/patch-v1.0.19/RoboPathfinder-patch-v1.0.19.pck",
-  "pckSize": 359628,
-  "pckSha256": "a113646bba4e1aac673bbd2be802a252b996d09c69916d3fe564ac6659da850c",
-  "releaseNotes": "- Fasa 5: Tambah Zon 4 Tahap 16-25, jubin runtuh, teleport, hint dan naik taraf 3D",
+  "patchVersion": 21,
+  "pckUrl": "https://github.com/MuzRC/Robo-Pathfinder/releases/download/patch-v1.0.21/RoboPathfinder-patch-v1.0.21.pck",
+  "pckSize": 363036,
+  "pckSha256": "33ea63b2261b3e66cd88144e9ae7533825fcf3f8746e155a4988f39cb99af654",
+  "releaseNotes": "- Fasa 5b: Besarkan tulisan UI gameplay dan baiki kamera 3D terpotong",
   "updatedAt": "2026-12-23"
 }
