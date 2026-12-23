@@ -25,6 +25,13 @@ MAKLUMAT REPOSITORI & SECRETS
 - Enjin: Godot 4.6 (dinamik)
 - Versi APK Terkini Diuji di Telefon: v1.0.5
 - Mod Build Aktif: full_apk, pck_patch (windows_exe dibuang)
+- Auto-Trigger Push: AKTIF (Pilihan 1 — Gabungan tag & auto-detect fail)
+  * Tag [full] / [full_apk] -> full_apk
+  * Tag [patch] / [pck] / [pck_patch] -> pck_patch
+  * Tanpa tag -> full_apk jika fail teras berubah (project.godot, export_presets.cfg, icon.svg, .github/workflows/build-apk.yml, android/*, addons/*, *.gradle, AndroidManifest.xml); selain itu pck_patch
+  * Diabaikan -> version.json, handoff.txt, README.md, *.md, [skip ci], github-actions[bot]
+  * Manual (workflow_dispatch) -> dikekalkan
+  * Concurrency -> aktif (cancel-in-progress: false) elak race condition pada version.json
 - VERSION_OFFSET: 0 (mula v1.0.x)
 - GitHub Secrets Disahkan:
   * GEMINI_API_KEY
@@ -42,17 +49,11 @@ STATUS KERJA
 - Menyediakan fail handoff.txt awal beserta arahan tetap projek.
 - Menjana dan membaiki workflow CI/CD GitHub Actions (.github/workflows/build-apk.yml) khusus untuk Robo Pathfinder tanpa windows_exe, dengan VERSION_OFFSET=0.
 - Fasa 1 (Skrin Mula): Berjaya dibina dan diuji pada telefon sebenar (APK v1.0.5).
-- Fasa 1b (Profil, Avatar & Bilik Trophy):
-  * Tambah autoload PlayerProfile (simpanan JSON kekal di user://player_profile.json).
-  * Tambah 8 pilihan avatar robot SVG tersuai (scripts/avatar_data.gd) — tajam & offline tanpa ralat import.
-  * Tambah katalog 10 trofi SVG tersuai mengikut tier GANGSA/PERAK/EMAS/BERLIAN (scripts/trophy_data.gd).
-  * Tambah skrin Profil Pemain (edit nama pengguna maks. 18 aksara + grid pilihan 8 avatar).
-  * Tambah skrin Bilik Trophy (progress bar, tab penapis Semua/Dibuka/Berkunci, grid rak trofi & panel butiran).
-  * 3 trofi profil (Identiti Baharu, Gaya Tersendiri, Peneroka Galeri) terus boleh dibuka & diuji.
-  * Kemas kini Skrin Mula: kad profil di bahagian atas, avatar utama dinamik, butang BILIK TROPHY, dan pembaikan kecerunan TopGlow.
+- Fasa 1b (Profil, Avatar & Bilik Trophy): Menjana autoload PlayerProfile, 8 avatar SVG, 10 trofi SVG, skrin Profil Pemain, skrin Bilik Trophy, dan kemas kini Skrin Mula.
+- Naik taraf workflow CI/CD kepada Auto-Trigger Gabungan (Pilihan 1): sokongan push ke main, pengesanan tag [full]/[patch], auto-detect fail teras vs skrip/babak/data, perlindungan concurrency & penapis fail dokumentasi/bot.
 
 [SEDANG DILAKSANAKAN]
-- Push fail Fasa 1b ke GitHub melalui Termux dan bina semula APK (atau patch .pck tidak digalakkan untuk kali ini kerana project.godot ditambah [autoload] — sila guna mod full_apk!).
+- Push fail robo_pathfinder_auto_workflow.zip ke GitHub melalui Termux untuk mengaktifkan auto-trigger (dan memulakan ujian build APK penuh secara automatik).
 
 [DALAM PERANCANGAN]
 - Fasa 2: Logik permainan pathfinding 3D isometrik (grid, tahap dalam levels.json, robot, kamera, UI kawalan arahan), skrin pilih tahap, dan sambungan pencapaian trofi kemajuan secara automatik.
@@ -62,35 +63,30 @@ STATUS KERJA
 SEMAKAN CIRI KEMAS KINI MANUAL (ARAHAN #8)
 ================================================================
 - Butang "SEMAK KEMAS KINI" dikekalkan pada skrin mula (scenes/main_menu.tscn).
-- Kebenaran Android (internet, access_network_state, request_install_packages, wake_lock) kekal aktif dalam export_presets.cfg (tidak diubah pada fasa ini).
+- Kebenaran Android (internet, access_network_state, request_install_packages, wake_lock) kekal aktif dalam export_presets.cfg (tidak diubah pada pusingan ini).
 - Logik muat turun berterusan latar belakang (walau skrin off) & auto-install tanpa freeze masih belum dilaksanakan — dijadualkan pada Fasa 3.
 
 ================================================================
 REKOD STRUKTUR FAIL
 ================================================================
-[DITAMBAH — PAKEJ: robo_pathfinder_fasa1b_profil_trophy.zip]
-- scripts/avatar_data.gd   (Baru: 8 avatar robot SVG tersuai + cache tekstur)
-- scripts/trophy_data.gd   (Baru: 10 trofi SVG tersuai + warna tier)
-- scripts/player_profile.gd (Baru: autoload simpanan profil JSON, nama, avatar, statistik & semakan trofi)
-- scenes/profile_screen.tscn (Baru: paparan edit nama pengguna & pilihan avatar)
-- scripts/profile_screen.gd  (Baru: logik simpan nama & tukar avatar)
-- scenes/trophy_room.tscn    (Baru: paparan rak bilik trophy, penapis & modal butiran)
-- scripts/trophy_room.gd     (Baru: logik paparan trofi & penapis)
-
-[DIUBAH — PAKEJ: robo_pathfinder_fasa1b_profil_trophy.zip]
-- project.godot            (Diubah: tambah bahagian [autoload] PlayerProfile)
-- scenes/main_menu.tscn    (Diubah: tambah ProfileBar, TopGlow kecerunan lembut, butang BILIK TROPHY & paparan avatar SVG)
-- scripts/main_menu.gd     (Diubah: paparan profil dinamik, semakan kaunter trofi & navigasi skrin)
-- handoff.txt              (Dikemas kini: rekod Fasa 1b, APK v1.0.5 & struktur fail)
+[DIUBAH — PAKEJ: robo_pathfinder_auto_workflow.zip]
+- .github/workflows/build-apk.yml  (Diubah: tambah trigger push main, paths-ignore, concurrency, langkah 1b pengesanan gabungan tag + auto-detect fail, dan penapisan tag daripada nota release)
+- handoff.txt                      (Dikemas kini: rekod naik taraf workflow auto-trigger Pilihan 1 & struktur fail)
 
 [FAIL SEDIA ADA — TIDAK DIUBAH]
-- .github/workflows/build-apk.yml
+- project.godot
 - export_presets.cfg
 - version.json
 - icon.svg
-
-[NOTA BUILD]
-- Kerana project.godot ditambah bahagian [autoload], jalankan workflow dengan mod "full_apk" (bukan pck_patch) untuk memastikan singleton PlayerProfile didaftarkan dengan sempurna.
+- scripts/avatar_data.gd
+- scripts/trophy_data.gd
+- scripts/player_profile.gd
+- scripts/main_menu.gd
+- scenes/main_menu.tscn
+- scripts/profile_screen.gd
+- scenes/profile_screen.tscn
+- scripts/trophy_room.gd
+- scenes/trophy_room.tscn
 
 ================================================================
 ARAHAN GIT CLONE (RUJUKAN)

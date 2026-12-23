@@ -1,6 +1,14 @@
 name: Build Robo Pathfinder Release
 
 on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "version.json"
+      - "handoff.txt"
+      - "README.md"
+      - "**.md"
   workflow_dispatch:
     inputs:
       build_mode:
@@ -14,6 +22,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: robo-pathfinder-release-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -31,11 +43,179 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: 1b. Kesan Mod Build (Gabungan Tag & Auto-Detect Fail)
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_BUILD_MODE: ${{ inputs.build_mode || 'full_apk' }}
+          BEFORE_SHA: ${{ github.event.before || '' }}
+          AFTER_SHA: ${{ github.sha }}
+          PUSHER_NAME: ${{ github.actor || '' }}
+        run: |
+          set -euo pipefail
+          python3 - << 'PYEOF'
+          import os, re, subprocess
+
+          def run_git(args):
+              return subprocess.check_output(args, stderr=subprocess.DEVNULL).decode("utf-8", errors="replace").strip()
+
+          def git_ok(args):
+              return subprocess.call(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
+
+          def is_doc_or_meta(path):
+              p = path.strip().replace("\\", "/")
+              pl = p.lower()
+              if p in ("version.json", "handoff.txt", "README.md", "release_notes.md", "clean_notes.txt", ".gitignore"):
+                  return True
+              if pl.endswith(".md"):
+                  return True
+              return False
+
+          def is_full_apk_file(path):
+              p = path.strip().replace("\\", "/")
+              pl = p.lower()
+              if p in ("project.godot", "export_presets.cfg", "icon.svg", ".github/workflows/build-apk.yml"):
+                  return True
+              if pl.startswith("android/") or pl.startswith("addons/"):
+                  return True
+              if pl.endswith(".gradle") or pl.endswith(".gradle.kts") or pl.endswith("androidmanifest.xml"):
+                  return True
+              return False
+
+          event_name = os.environ.get("EVENT_NAME", "workflow_dispatch")
+          input_mode = os.environ.get("INPUT_BUILD_MODE", "full_apk").strip() or "full_apk"
+          before_sha = os.environ.get("BEFORE_SHA", "").strip()
+          after_sha = os.environ.get("AFTER_SHA", "").strip() or "HEAD"
+          pusher_name = os.environ.get("PUSHER_NAME", "").strip().lower()
+          gh_output = os.environ["GITHUB_OUTPUT"]
+          gh_env = os.environ["GITHUB_ENV"]
+          gh_summary = os.environ.get("GITHUB_STEP_SUMMARY", "")
+
+          should_build = False
+          build_mode = "full_apk"
+          reason = ""
+          changed_files = []
+          meaningful_files = []
+
+          if event_name == "workflow_dispatch":
+              should_build = True
+              build_mode = input_mode if input_mode in ("full_apk", "pck_patch") else "full_apk"
+              reason = f"Dicetuskan secara manual (workflow_dispatch: {build_mode})."
+          else:
+              head_author = ""
+              head_subject = ""
+              try:
+                  head_info = run_git(["git", "log", "-1", "--pretty=format:%an|||%s"])
+                  if "|||" in head_info:
+                      head_author, head_subject = head_info.split("|||", 1)
+              except Exception:
+                  pass
+
+              if "github-actions[bot]" in head_author.lower() or pusher_name == "github-actions[bot]":
+                  should_build = False
+                  reason = "Diabaikan: commit automatik daripada github-actions[bot]."
+              elif "[skip ci]" in head_subject.lower() or "[ci skip]" in head_subject.lower():
+                  should_build = False
+                  reason = "Diabaikan: mesej commit mengandungi [skip ci]."
+              else:
+                  target_sha = after_sha if git_ok(["git", "cat-file", "-e", f"{after_sha}^{{commit}}"]) else "HEAD"
+                  zero_sha = "0" * 40
+                  use_before = (
+                      bool(before_sha)
+                      and before_sha != zero_sha
+                      and git_ok(["git", "cat-file", "-e", f"{before_sha}^{{commit}}"])
+                      and git_ok(["git", "merge-base", "--is-ancestor", before_sha, target_sha])
+                  )
+
+                  commit_text = ""
+                  if use_before:
+                      try:
+                          changed_files = [l.strip() for l in run_git(["git", "diff", "--name-only", before_sha, target_sha]).splitlines() if l.strip()]
+                      except Exception:
+                          changed_files = []
+                      try:
+                          commit_text = run_git(["git", "log", f"{before_sha}..{target_sha}", "--no-merges", "--pretty=format:%s%n%b"])
+                      except Exception:
+                          commit_text = head_subject
+                  elif git_ok(["git", "rev-parse", "--verify", f"{target_sha}~1"]):
+                      try:
+                          changed_files = [l.strip() for l in run_git(["git", "diff", "--name-only", f"{target_sha}~1", target_sha]).splitlines() if l.strip()]
+                      except Exception:
+                          changed_files = []
+                      try:
+                          commit_text = run_git(["git", "log", "-1", target_sha, "--pretty=format:%s%n%b"])
+                      except Exception:
+                          commit_text = head_subject
+                  else:
+                      try:
+                          changed_files = [l.strip() for l in run_git(["git", "diff-tree", "--no-commit-id", "--name-only", "-r", target_sha]).splitlines() if l.strip()]
+                      except Exception:
+                          changed_files = []
+                      try:
+                          commit_text = run_git(["git", "log", "-1", target_sha, "--pretty=format:%s%n%b"])
+                      except Exception:
+                          commit_text = head_subject
+
+                  meaningful_files = [f for f in changed_files if not is_doc_or_meta(f)]
+                  full_files = [f for f in meaningful_files if is_full_apk_file(f)]
+
+                  has_full_tag = bool(re.search(r"(?:^|\s)\[(full|full_apk)\](?:\s|$)", commit_text, re.IGNORECASE))
+                  has_patch_tag = bool(re.search(r"(?:^|\s)\[(patch|pck|pck_patch)\](?:\s|$)", commit_text, re.IGNORECASE))
+
+                  if has_full_tag:
+                      should_build = True
+                      build_mode = "full_apk"
+                      reason = "Tag [full] dikesan dalam mesej commit."
+                  elif has_patch_tag:
+                      should_build = True
+                      build_mode = "pck_patch"
+                      reason = "Tag [patch] dikesan dalam mesej commit."
+                      if full_files:
+                          print(f"::warning::Tag [patch] digunakan walaupun fail teras berubah ({', '.join(full_files)}). Pastikan tiada autoload/kebenaran Android baharu!")
+                  else:
+                      if not meaningful_files:
+                          should_build = False
+                          reason = "Diabaikan: hanya fail dokumentasi/version.json berubah."
+                      elif full_files:
+                          should_build = True
+                          build_mode = "full_apk"
+                          reason = f"Auto-detect fail teras berubah: {', '.join(full_files)}"
+                      else:
+                          should_build = True
+                          build_mode = "pck_patch"
+                          sample = ", ".join(meaningful_files[:6])
+                          if len(meaningful_files) > 6:
+                              sample += f" (+{len(meaningful_files) - 6} lagi)"
+                          reason = f"Auto-detect fail skrip/babak/data sahaja berubah: {sample}"
+
+          with open(gh_output, "a", encoding="utf-8") as f:
+              f.write(f"should_build={'true' if should_build else 'false'}\n")
+              f.write(f"build_mode={build_mode}\n")
+              f.write(f"reason={reason}\n")
+
+          if should_build:
+              with open(gh_env, "a", encoding="utf-8") as f:
+                  f.write(f"BUILD_MODE={build_mode}\n")
+
+          print(f"Keputusan Auto-Trigger: should_build={should_build} | build_mode={build_mode if should_build else '-'}")
+          print(f"Sebab: {reason}")
+
+          if gh_summary:
+              with open(gh_summary, "a", encoding="utf-8") as f:
+                  f.write("### Ringkasan Trigger Robo Pathfinder\n")
+                  f.write(f"- **Peristiwa:** `{event_name}`\n")
+                  f.write(f"- **Status Build:** `{'JALANKAN' if should_build else 'LANGKAU'}`\n")
+                  if should_build:
+                      f.write(f"- **Mod Dipilih:** `{build_mode}`\n")
+                  f.write(f"- **Sebab:** {reason}\n")
+          PYEOF
+
       - name: 2. Kira Versi & Jana Release Notes Mesra Pemain
         id: versioning
+        if: steps.detect.outputs.should_build == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          BUILD_MODE: ${{ inputs.build_mode || 'full_apk' }}
+          BUILD_MODE: ${{ steps.detect.outputs.build_mode }}
         run: |
           set -euo pipefail
           VERSION_OFFSET=0
@@ -60,7 +240,7 @@ jobs:
           echo "Mod Build: $BUILD_MODE | Versi Dijana: v$APP_VERSION (Build Code: $TOTAL_COMMITS)"
 
           python3 - << 'PYEOF'
-          import json, os, subprocess, urllib.request
+          import json, os, re, subprocess, urllib.request
 
           app_ver = os.environ["APP_VERSION"]
           build_mode = os.environ.get("BUILD_MODE", "full_apk")
@@ -105,7 +285,9 @@ jobs:
               subject = subject.strip()
               if not subject or is_bot_or_noise_commit(subject, author):
                   continue
-              filtered_commits.append(f"- {subject}")
+              clean_subject = re.sub(r"\s*\[(full|full_apk|patch|pck|pck_patch)\]\s*", " ", subject, flags=re.IGNORECASE).strip()
+              if clean_subject:
+                  filtered_commits.append(f"- {clean_subject}")
 
           changed_files_stat = ""
           try:
@@ -178,12 +360,14 @@ jobs:
           PYEOF
 
       - name: 3. Setup Java JDK 17
+        if: steps.detect.outputs.should_build == 'true'
         uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
           java-version: '17'
 
       - name: 4. Pasang Godot Engine & Export Templates (Dinamik)
+        if: steps.detect.outputs.should_build == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -263,6 +447,7 @@ jobs:
           rm -rf /tmp/godot.zip /tmp/templates.tpz /tmp/godot_tpz
 
       - name: 5. Kemas Kini Versi & Tetapan Editor Godot
+        if: steps.detect.outputs.should_build == 'true'
         run: |
           set -euo pipefail
           sed -i 's|^config/version="[^"]*"|config/version="'"${APP_VERSION}"'"|g' project.godot
@@ -308,6 +493,7 @@ jobs:
           godot --headless --path . --import || true
 
       - name: 5b. Semak Sintaks & Kompilasi GDScript (Amaran Awal)
+        if: steps.detect.outputs.should_build == 'true'
         run: |
           set -euo pipefail
           cat > /tmp/ci_validate_gdscript.gd << 'GDEOF'
@@ -386,7 +572,7 @@ jobs:
           fi
 
       - name: 6. Semak Secret Keystore (Untuk Full APK)
-        if: env.BUILD_MODE == 'full_apk'
+        if: steps.detect.outputs.should_build == 'true' && env.BUILD_MODE == 'full_apk'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
@@ -396,7 +582,7 @@ jobs:
           fi
 
       - name: 7. Export & Sign Release APK (Mod full_apk)
-        if: env.BUILD_MODE == 'full_apk'
+        if: steps.detect.outputs.should_build == 'true' && env.BUILD_MODE == 'full_apk'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -439,7 +625,7 @@ jobs:
           rm -f release.keystore "build/aligned.apk" "build/robo-pathfinder-unsigned.apk"
 
       - name: 7b. Export Kemas Kini Kecil .pck (Mod pck_patch)
-        if: env.BUILD_MODE == 'pck_patch'
+        if: steps.detect.outputs.should_build == 'true' && env.BUILD_MODE == 'pck_patch'
         run: |
           set -euo pipefail
           mkdir -p build
@@ -461,6 +647,7 @@ jobs:
           echo "RELEASE_TITLE=Robo Pathfinder Patch v${APP_VERSION}" >> "$GITHUB_ENV"
 
       - name: 8. Cipta GitHub Release (Android)
+        if: steps.detect.outputs.should_build == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "${{ env.RELEASE_TAG }}"
@@ -472,6 +659,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 9. Kemaskini version.json di GitHub
+        if: steps.detect.outputs.should_build == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -576,6 +764,7 @@ jobs:
           fi
 
       - name: 10. Simpan ke Artifacts
+        if: steps.detect.outputs.should_build == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: RoboPathfinder-${{ env.RELEASE_TAG }}
